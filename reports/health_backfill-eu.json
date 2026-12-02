@@ -493,5 +493,60 @@
     "error": null
    }
   }
+ },
+ {
+  "ts": "2026-12-02T15:21:43+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "six": {
+    "ok": true,
+    "n_new": 11,
+    "error": null
+   }
+  }
+ },
+ {
+  "ts": "2026-12-02T15:23:38+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "nsm": {
+    "ok": true,
+    "n_new": 63,
+    "error": null
+   }
+  }
+ },
+ {
+  "ts": "2026-12-02T15:23:45+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "amf": {
+    "ok": true,
+    "n_new": 3,
+    "error": null
+   }
+  }
+ },
+ {
+  "ts": "2026-12-02T15:24:06+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "nasdaq_nordic": {
+    "ok": true,
+    "n_new": 10,
+    "error": null
+   }
+  }
+ },
+ {
+  "ts": "2026-12-02T15:24:24+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "oslo": {
+    "ok": true,
+    "n_new": 5,
+    "error": null
+   }
+  }
  }
 ]
