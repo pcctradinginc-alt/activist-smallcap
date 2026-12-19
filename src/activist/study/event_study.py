@@ -386,7 +386,7 @@ def alpha_section(res: dict) -> list[str]:
     if not a:
         return []
     dq = a["data_quality"]
-    L = ["## Bestätigender Alpha-Test (Holdout ab 2023, nur geprüfte Daten, Holm-korrigiert)", "",
+    L = ["## Bestätigender Alpha-Test (nur geprüfte Veröffentlichungen nach dem Einfrieren, Holm-korrigiert)", "",
          f"**Ergebnis: {a['status'].upper()}**", "",
          f"- Geprüfte Kampagnen: {dq['n_campaigns_valid']} | ungeprüft (zählen nicht): {dq['n_campaigns_unverified']} "
          f"| Anteil geprüft {dq['verified_share']:.0%}",
@@ -454,8 +454,8 @@ def write_report(res: dict, funnel, ds: pd.DataFrame, trades: pd.DataFrame, path
     L = ["# Ereignisstudie – Research Protocol v1", "",
          "Haupttest: **qualifiziert:main** (Orderregeln, Ausstieg inkl. −30 %-Stopp, Kosten, gegen Regionsindex). "
          "Alle anderen Zeilen sind Erkundung bzw. Schattenportfolio und zählen nicht als Nachweis. "
-         "Die Erkundungstabellen enthalten nur den Entwicklungszeitraum (Veröffentlichung bis 2022-12-31); der Zeitraum ab 2023 "
-         "wird ausschließlich im versiegelten bestätigenden Test ausgewertet.", "",
+         "Die Erkundungstabellen enthalten nur den Entwicklungszeitraum (Veröffentlichung bis 2022-12-31); bereits eingesehene Testfälle "
+         "sind für den Bestätigungstest ausgeschlossen.", "",
          "## Datentrichter", ""]
     L += [f"- {k}: {v}" for k, v in funnel.most_common()]
     if res.get("confirmed_only"):
@@ -491,6 +491,9 @@ def write_report(res: dict, funnel, ds: pd.DataFrame, trades: pd.DataFrame, path
     L += hypotheses(trades) if not trades.empty else []
     atomic_write_text(path, "\n".join(L))
     atomic_write_text(path.with_name(path.stem + "_dataset.csv"), ds.to_csv(index=False))
+    if "dq_missing" in trades and "variant" in trades:
+        reasons = trades.loc[(trades.variant == "main") & (trades.qualified == True), "dq_missing"].dropna()
+        res["quality_gaps"] = {k:int(v) for k,v in reasons.value_counts().items() if k}
     out = res.pop("outcomes", None)
     if out is not None and len(out):
         cols = [c for c in ("campaign_key", "published", "entry_date", "exit_date", "exit_reason", "region", "signal_class",

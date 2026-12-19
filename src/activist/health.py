@@ -87,6 +87,8 @@ def status(path=None, study_json_glob=None, freeze_path=None, min_campaigns_lear
     if study_json_glob is None and path is None:
         if os.getenv("STUDY_RESULT", "success") != "success":
             errors.append("Aktuelle Studie fehlgeschlagen, frühere Ergebnisse können veraltet sein")
+        for reason,n in ((study or {}).get("result") or {}).get("quality_gaps",{}).items():
+            errors.append(f"Fehlender Nachweis ({n}): {reason}")
         files = sorted(REPORTS.glob("event_study_*.json"))
         if not study:
             errors.append("Aktuelle Studie fehlt")

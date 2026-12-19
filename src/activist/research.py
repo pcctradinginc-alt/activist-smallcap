@@ -56,6 +56,10 @@ def discover(state, events, today):
                              and r.get("demand") not in (None, "none") and r.get("signal_class") == "A")
         if not r["eligible"] and r["status"] == "qualifiziert":
             r["status"] = "Prüfung offen: Forderung, historischer Ticker oder Zweitkurs"
+        if old:
+            r["status_history"] = old.get("status_history",[])
+            if old["status"] != r["status"]:
+                r["status_history"].append([old["observed"],old["status"]])
         r.update(first_seen=old["first_seen"] if old else str(today), observed=str(today), decisions={})
         state["signals"][key] = r
     active = {pair(r) for r in state["signals"].values() if r["eligible"] and len(r["decisions"]) < len(NAMES)}
@@ -111,7 +115,7 @@ def triggers(r, state, today, path):
     after = path[path.index > pd.Timestamp(r["observed"])]
     for key, n in DELAYS.items():
         if len(after) >= n:
-            choices[key] = True
+            choices[key] = len(after) == n
     before = path[path.index <= pd.Timestamp(r["observed"])]
     if not before.empty and len(after) and (after.close.iloc[:20] <= before.close.iloc[-1]*0.95).any():
         choices["reversal"] = True
@@ -255,6 +259,8 @@ def lines(today):
         out.append(f"Fehlender Identitätsnachweis bei {missing} Kampagnen.")
     state = json.loads(STATE.read_text()) if STATE.exists() else fresh()
     summary = analyze(state,today)
+    if today > date.fromisoformat(state["last"] or state["start"]) + timedelta(days=4):
+        out.append("Warnung: US-Forschung seit über vier Tagen ohne erfolgreichen Lauf.")
     out.append(f"US-Experimente ab {state['start']} · explorativ · Stand {state['last'] or 'ausstehend'}")
     out.append(f"{summary['signals']} Signale · {summary['eligible']} geeignet · {summary['gaps']} Kurs-/FX-Lücken")
     out.extend(f"{n} × {reason}" for reason,n in summary["reasons"].items())
