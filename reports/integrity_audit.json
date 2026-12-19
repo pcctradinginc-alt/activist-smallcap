@@ -1,0 +1,1680 @@
+{
+  "raw_events": 254504,
+  "unique_event_ids": 254504,
+  "source_counts": [
+    {
+      "region": "US",
+      "source": "EDGAR",
+      "n": 62562
+    },
+    {
+      "region": "UK",
+      "source": "NSM",
+      "n": 86645
+    },
+    {
+      "region": "NORDIC",
+      "source": "OSLO_NEWSWEB",
+      "n": 6943
+    },
+    {
+      "region": "NORDIC",
+      "source": "NASDAQ_NORDIC",
+      "n": 6074
+    },
+    {
+      "region": "BENELUX_FR",
+      "source": "AMF_BDIF",
+      "n": 9056
+    },
+    {
+      "region": "DACH",
+      "source": "SIX_SER",
+      "n": 8157
+    },
+    {
+      "region": "JP",
+      "source": "EDINET",
+      "n": 75067
+    }
+  ],
+  "campaign_count": 81,
+  "uniquely_linked": 81,
+  "original_documents_reviewed": 0,
+  "jp_historical_buys": 4,
+  "jp_buys_not_currently_classified": 4,
+  "jp_buys_with_board_lot_violation": 4,
+  "campaigns": [
+    {
+      "campaign_key": "1559771-1325702",
+      "region": "US",
+      "published": "2015-07-28T16:32:23-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "MX"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-15-001791",
+      "url": "https://www.sec.gov/Archives/edgar/data/1559771/0000921895-15-001791.txt",
+      "filer_id": "0001559771",
+      "filer_name": "Engaged Capital LLC",
+      "issuer_id": "0001325702",
+      "issuer_name": "MAGNACHIP SEMICONDUCTOR Corp",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1056973-1389050",
+      "region": "US",
+      "published": "2016-05-04T15:13:01-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "AROC"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001193125-16-577346",
+      "url": "https://www.sec.gov/Archives/edgar/data/1389050/0001193125-16-577346.txt",
+      "filer_id": "0001056973",
+      "filer_name": "CARLSON CAPITAL L P",
+      "issuer_id": "0001389050",
+      "issuer_name": "Archrock, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1619125-1058811",
+      "region": "US",
+      "published": "2016-06-29T09:00:42-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "IMMR"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-16-005035",
+      "url": "https://www.sec.gov/Archives/edgar/data/1058811/0000921895-16-005035.txt",
+      "filer_id": "0001619125",
+      "filer_name": "VIEX Capital Advisors, LLC",
+      "issuer_id": "0001058811",
+      "issuer_name": "IMMERSION CORP",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1560207-1517175",
+      "region": "US",
+      "published": "2017-01-26T09:00:29-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "CHEF"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-17-000101",
+      "url": "https://www.sec.gov/Archives/edgar/data/1517175/0000921895-17-000101.txt",
+      "filer_id": "0001560207",
+      "filer_name": "Legion Partners Asset Management, LLC",
+      "issuer_id": "0001517175",
+      "issuer_name": "Chefs' Warehouse, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1404073-1171486",
+      "region": "US",
+      "published": "2017-03-13T21:54:04-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "NRP"
+      ],
+      "historical_demand": "board",
+      "matches": 1,
+      "event_id": "EDGAR:0001193125-17-080794",
+      "url": "https://www.sec.gov/Archives/edgar/data/1404073/0001193125-17-080794.txt",
+      "filer_id": "0001404073",
+      "filer_name": "Blackstone Holdings III L.P.",
+      "issuer_id": "0001171486",
+      "issuer_name": "NATURAL RESOURCE PARTNERS LP",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1444376-1058811",
+      "region": "US",
+      "published": "2017-05-12T13:46:34-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "IMMR"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0001013594-17-000386",
+      "url": "https://www.sec.gov/Archives/edgar/data/1058811/0001013594-17-000386.txt",
+      "filer_id": "0001444376",
+      "filer_name": "Raging Capital Management, LLC",
+      "issuer_id": "0001058811",
+      "issuer_name": "IMMERSION CORP",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-1350593",
+      "region": "US",
+      "published": "2017-05-17T17:02:19-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "MWA"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-17-000081",
+      "url": "https://www.sec.gov/Archives/edgar/data/807249/0000807249-17-000081.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0001350593",
+      "issuer_name": "Mueller Water Products, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-64472",
+      "region": "US",
+      "published": "2017-06-01T16:01:42-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "GENC"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-17-000088",
+      "url": "https://www.sec.gov/Archives/edgar/data/807249/0000807249-17-000088.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0000064472",
+      "issuer_name": "GENCOR INDUSTRIES INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1159159-1546417",
+      "region": "US",
+      "published": "2017-11-20T15:00:32-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "BLMN"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000902664-17-004403",
+      "url": "https://www.sec.gov/Archives/edgar/data/1546417/0000902664-17-004403.txt",
+      "filer_id": "0001159159",
+      "filer_name": "JANA PARTNERS LLC",
+      "issuer_id": "0001546417",
+      "issuer_name": "Bloomin' Brands, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1517137-1683606",
+      "region": "US",
+      "published": "2017-12-18T17:27:04-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "CARS"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-17-002879",
+      "url": "https://www.sec.gov/Archives/edgar/data/1683606/0000921895-17-002879.txt",
+      "filer_id": "0001517137",
+      "filer_name": "Starboard Value LP",
+      "issuer_id": "0001683606",
+      "issuer_name": "Cars.com Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1446114-914156",
+      "region": "US",
+      "published": "2018-01-05T09:39:08-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "UFPT"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001446114-18-000002",
+      "url": "https://www.sec.gov/Archives/edgar/data/1446114/0001446114-18-000002.txt",
+      "filer_id": "0001446114",
+      "filer_name": "Ancora Advisors, LLC",
+      "issuer_id": "0000914156",
+      "issuer_name": "UFP TECHNOLOGIES INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1619125-1580808",
+      "region": "US",
+      "published": "2018-01-29T09:00:40-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "ATEN"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-18-000290",
+      "url": "https://www.sec.gov/Archives/edgar/data/1580808/0000921895-18-000290.txt",
+      "filer_id": "0001619125",
+      "filer_name": "VIEX Capital Advisors, LLC",
+      "issuer_id": "0001580808",
+      "issuer_name": "A10 Networks, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1281446-882796",
+      "region": "US",
+      "published": "2018-02-15T18:50:17-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "BCRX"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000930413-18-000522",
+      "url": "https://www.sec.gov/Archives/edgar/data/882796/0000930413-18-000522.txt",
+      "filer_id": "0001281446",
+      "filer_name": "GREAT POINT PARTNERS LLC",
+      "issuer_id": "0000882796",
+      "issuer_name": "BIOCRYST PHARMACEUTICALS INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-891482",
+      "region": "US",
+      "published": "2018-03-28T16:04:15-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "FLL"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-18-000057",
+      "url": "https://www.sec.gov/Archives/edgar/data/891482/0000807249-18-000057.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0000891482",
+      "issuer_name": "FULL HOUSE RESORTS INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1346824-882796",
+      "region": "US",
+      "published": "2018-04-02T16:52:24-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "BCRX"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-18-001138",
+      "url": "https://www.sec.gov/Archives/edgar/data/882796/0000921895-18-001138.txt",
+      "filer_id": "0001346824",
+      "filer_name": "RA CAPITAL MANAGEMENT, LLC",
+      "issuer_id": "0000882796",
+      "issuer_name": "BIOCRYST PHARMACEUTICALS INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1058854-813298",
+      "region": "US",
+      "published": "2018-04-03T17:49:49-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "DXLG"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0001058854-18-000023",
+      "url": "https://www.sec.gov/Archives/edgar/data/1058854/0001058854-18-000023.txt",
+      "filer_id": "0001058854",
+      "filer_name": "CANNELL CAPITAL LLC",
+      "issuer_id": "0000813298",
+      "issuer_name": "DESTINATION XL GROUP, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1559771-6845",
+      "region": "US",
+      "published": "2018-04-17T09:00:33-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "APOG"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-18-001360",
+      "url": "https://www.sec.gov/Archives/edgar/data/6845/0000921895-18-001360.txt",
+      "filer_id": "0001559771",
+      "filer_name": "Engaged Capital LLC",
+      "issuer_id": "0000006845",
+      "issuer_name": "APOGEE ENTERPRISES, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1418812-100726",
+      "region": "US",
+      "published": "2018-05-11T20:30:53-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "UFI"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001418812-18-000047",
+      "url": "https://www.sec.gov/Archives/edgar/data/100726/0001418812-18-000047.txt",
+      "filer_id": "0001418812",
+      "filer_name": "VA Partners I, LLC",
+      "issuer_id": "0000100726",
+      "issuer_name": "UNIFI INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-1164863",
+      "region": "US",
+      "published": "2018-06-12T16:15:03-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "NPO"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-18-000114",
+      "url": "https://www.sec.gov/Archives/edgar/data/1164863/0000807249-18-000114.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0001164863",
+      "issuer_name": "ENPRO INDUSTRIES, INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1560207-901491",
+      "region": "US",
+      "published": "2018-10-01T16:09:30-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "PZZA"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0001013594-18-000552",
+      "url": "https://www.sec.gov/Archives/edgar/data/1560207/0001013594-18-000552.txt",
+      "filer_id": "0001560207",
+      "filer_name": "Legion Partners Asset Management, LLC",
+      "issuer_id": "0000901491",
+      "issuer_name": "PAPA JOHNS INTERNATIONAL INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1619125-1120914",
+      "region": "US",
+      "published": "2018-11-20T09:00:53-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "PDFS"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-18-003121",
+      "url": "https://www.sec.gov/Archives/edgar/data/1120914/0000921895-18-003121.txt",
+      "filer_id": "0001619125",
+      "filer_name": "VIEX Capital Advisors, LLC",
+      "issuer_id": "0001120914",
+      "issuer_name": "PDF SOLUTIONS INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1444376-98222",
+      "region": "US",
+      "published": "2018-11-26T16:48:13-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "TDW"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-18-003147",
+      "url": "https://www.sec.gov/Archives/edgar/data/1444376/0000921895-18-003147.txt",
+      "filer_id": "0001444376",
+      "filer_name": "Raging Capital Management, LLC",
+      "issuer_id": "0000098222",
+      "issuer_name": "TIDEWATER INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1418812-1512499",
+      "region": "US",
+      "published": "2018-12-14T16:43:04-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "LIND"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001418812-18-000114",
+      "url": "https://www.sec.gov/Archives/edgar/data/1512499/0001418812-18-000114.txt",
+      "filer_id": "0001418812",
+      "filer_name": "VA Partners I, LLC",
+      "issuer_id": "0001512499",
+      "issuer_name": "LINDBLAD EXPEDITIONS HOLDINGS, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1058854-1384195",
+      "region": "US",
+      "published": "2018-12-27T09:18:42-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "REI"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001058854-18-000067",
+      "url": "https://www.sec.gov/Archives/edgar/data/1058854/0001058854-18-000067.txt",
+      "filer_id": "0001058854",
+      "filer_name": "CANNELL CAPITAL LLC",
+      "issuer_id": "0001384195",
+      "issuer_name": "RING ENERGY, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1559771-863436",
+      "region": "US",
+      "published": "2019-01-04T15:01:10-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "BHE"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-19-000018",
+      "url": "https://www.sec.gov/Archives/edgar/data/863436/0000921895-19-000018.txt",
+      "filer_id": "0001559771",
+      "filer_name": "Engaged Capital LLC",
+      "issuer_id": "0000863436",
+      "issuer_name": "BENCHMARK ELECTRONICS INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1517137-901491",
+      "region": "US",
+      "published": "2019-02-14T17:10:08-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "PZZA"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-19-000487",
+      "url": "https://www.sec.gov/Archives/edgar/data/901491/0000921895-19-000487.txt",
+      "filer_id": "0001517137",
+      "filer_name": "Starboard Value LP",
+      "issuer_id": "0000901491",
+      "issuer_name": "PAPA JOHNS INTERNATIONAL INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1619125-1736946",
+      "region": "US",
+      "published": "2019-02-26T09:01:09-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "ARLO"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-19-000581",
+      "url": "https://www.sec.gov/Archives/edgar/data/1736946/0000921895-19-000581.txt",
+      "filer_id": "0001619125",
+      "filer_name": "VIEX Capital Advisors, LLC",
+      "issuer_id": "0001736946",
+      "issuer_name": "Arlo Technologies, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1688522-1113809",
+      "region": "US",
+      "published": "2019-03-25T18:40:13-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "BBW"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-19-000887",
+      "url": "https://www.sec.gov/Archives/edgar/data/1113809/0000921895-19-000887.txt",
+      "filer_id": "0001688522",
+      "filer_name": "Philotimo Fund, LP",
+      "issuer_id": "0001113809",
+      "issuer_name": "BUILD A BEAR WORKSHOP INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1409751-1301787",
+      "region": "US",
+      "published": "2019-04-15T16:29:02-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "BXC"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001193125-19-106589",
+      "url": "https://www.sec.gov/Archives/edgar/data/1301787/0001193125-19-106589.txt",
+      "filer_id": "0001409751",
+      "filer_name": "Coliseum Capital Management, LLC",
+      "issuer_id": "0001301787",
+      "issuer_name": "BlueLinx Holdings Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1577524-1446847",
+      "region": "US",
+      "published": "2019-05-16T16:52:59-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "IRWD"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0000899140-19-000402",
+      "url": "https://www.sec.gov/Archives/edgar/data/1446847/0000899140-19-000402.txt",
+      "filer_id": "0001577524",
+      "filer_name": "Sarissa Capital Management LP",
+      "issuer_id": "0001446847",
+      "issuer_name": "IRONWOOD PHARMACEUTICALS INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1414517-720500",
+      "region": "US",
+      "published": "2019-11-25T09:00:14-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "ASYS"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0001104659-19-066851",
+      "url": "https://www.sec.gov/Archives/edgar/data/720500/0001104659-19-066851.txt",
+      "filer_id": "0001414517",
+      "filer_name": "Privet Fund LP",
+      "issuer_id": "0000720500",
+      "issuer_name": "AMTECH SYSTEMS INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1517137-1169561",
+      "region": "US",
+      "published": "2020-03-30T17:16:16-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "CVLT"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-20-000941",
+      "url": "https://www.sec.gov/Archives/edgar/data/1169561/0000921895-20-000941.txt",
+      "filer_id": "0001517137",
+      "filer_name": "Starboard Value LP",
+      "issuer_id": "0001169561",
+      "issuer_name": "COMMVAULT SYSTEMS INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1817187-100726",
+      "region": "US",
+      "published": "2020-08-04T21:44:08-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "UFI"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000902664-20-002878",
+      "url": "https://www.sec.gov/Archives/edgar/data/1817187/0000902664-20-002878.txt",
+      "filer_id": "0001817187",
+      "filer_name": "INCLUSIVE CAPITAL PARTNERS, L.P.",
+      "issuer_id": "0000100726",
+      "issuer_name": "UNIFI INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-352825",
+      "region": "US",
+      "published": "2021-01-08T16:01:49-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "FSTR"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-21-000007",
+      "url": "https://www.sec.gov/Archives/edgar/data/352825/0000807249-21-000007.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0000352825",
+      "issuer_name": "FOSTER L B CO",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1279150-851310",
+      "region": "US",
+      "published": "2021-03-08T12:58:46-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "HLIT"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001315863-21-000232",
+      "url": "https://www.sec.gov/Archives/edgar/data/851310/0001315863-21-000232.txt",
+      "filer_id": "0001279150",
+      "filer_name": "SCOPIA CAPITAL MANAGEMENT LP",
+      "issuer_id": "0000851310",
+      "issuer_name": "HARMONIC INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1619125-1007587",
+      "region": "US",
+      "published": "2021-04-12T08:30:36-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "KVHI"
+      ],
+      "historical_demand": "board",
+      "matches": 1,
+      "event_id": "EDGAR:0001193805-21-000477",
+      "url": "https://www.sec.gov/Archives/edgar/data/1007587/0001193805-21-000477.txt",
+      "filer_id": "0001619125",
+      "filer_name": "VIEX Capital Advisors, LLC",
+      "issuer_id": "0001007587",
+      "issuer_name": "KVH INDUSTRIES INC \\DE\\",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1461945-1165002",
+      "region": "US",
+      "published": "2021-04-15T17:05:54-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "WHG"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-21-001070",
+      "url": "https://www.sec.gov/Archives/edgar/data/1461945/0000921895-21-001070.txt",
+      "filer_id": "0001461945",
+      "filer_name": "JCP Investment Management, LLC",
+      "issuer_id": "0001165002",
+      "issuer_name": "WESTWOOD HOLDINGS GROUP INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1446114-1309402",
+      "region": "US",
+      "published": "2021-08-09T17:27:00-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "GPRE"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-21-001959",
+      "url": "https://www.sec.gov/Archives/edgar/data/1446114/0000921895-21-001959.txt",
+      "filer_id": "0001446114",
+      "filer_name": "Ancora Advisors, LLC",
+      "issuer_id": "0001309402",
+      "issuer_name": "Green Plains Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1537323-318833",
+      "region": "US",
+      "published": "2021-11-03T09:36:39-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "TISI"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0000919574-21-006567",
+      "url": "https://www.sec.gov/Archives/edgar/data/1537323/0000919574-21-006567.txt",
+      "filer_id": "0001537323",
+      "filer_name": "Corre Partners Management, LLC",
+      "issuer_id": "0000318833",
+      "issuer_name": "TEAM INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1730145-1808997",
+      "region": "US",
+      "published": "2021-11-29T17:22:01-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "AOUT"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-21-002776",
+      "url": "https://www.sec.gov/Archives/edgar/data/1808997/0000921895-21-002776.txt",
+      "filer_id": "0001730145",
+      "filer_name": "Voss Capital, LLC",
+      "issuer_id": "0001808997",
+      "issuer_name": "American Outdoor Brands, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1409751-1638290",
+      "region": "US",
+      "published": "2021-12-30T16:24:00-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "MCFT"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001193125-21-370622",
+      "url": "https://www.sec.gov/Archives/edgar/data/1409751/0001193125-21-370622.txt",
+      "filer_id": "0001409751",
+      "filer_name": "Coliseum Capital Management, LLC",
+      "issuer_id": "0001638290",
+      "issuer_name": "MasterCraft Boat Holdings, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1446114-6176",
+      "region": "US",
+      "published": "2022-01-07T08:31:16-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "AP"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-22-000091",
+      "url": "https://www.sec.gov/Archives/edgar/data/6176/0000921895-22-000091.txt",
+      "filer_id": "0001446114",
+      "filer_name": "Ancora Advisors, LLC",
+      "issuer_id": "0000006176",
+      "issuer_name": "AMPCO PITTSBURGH CORP",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1391297-1593984",
+      "region": "US",
+      "published": "2022-03-17T08:47:00-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "MDWD"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0001193125-22-077905",
+      "url": "https://www.sec.gov/Archives/edgar/data/1391297/0001193125-22-077905.txt",
+      "filer_id": "0001391297",
+      "filer_name": "Access Industries Holdings LLC",
+      "issuer_id": "0001593984",
+      "issuer_name": "MediWound Ltd.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-1132105",
+      "region": "US",
+      "published": "2022-09-23T16:10:09-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "SPWH"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-22-000118",
+      "url": "https://www.sec.gov/Archives/edgar/data/807249/0000807249-22-000118.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0001132105",
+      "issuer_name": "SPORTSMAN'S WAREHOUSE HOLDINGS, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1517137-934549",
+      "region": "US",
+      "published": "2022-11-08T17:16:03-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "ACTG"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-22-002925",
+      "url": "https://www.sec.gov/Archives/edgar/data/934549/0000921895-22-002925.txt",
+      "filer_id": "0001517137",
+      "filer_name": "Starboard Value LP",
+      "issuer_id": "0000934549",
+      "issuer_name": "ACACIA RESEARCH CORP",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1360554-1084991",
+      "region": "US",
+      "published": "2022-11-28T16:10:52-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "NGS"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0001387131-22-011869",
+      "url": "https://www.sec.gov/Archives/edgar/data/1360554/0001387131-22-011869.txt",
+      "filer_id": "0001360554",
+      "filer_name": "Hoak Public Equities, LP",
+      "issuer_id": "0001084991",
+      "issuer_name": "NATURAL GAS SERVICES GROUP INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1767199-723603",
+      "region": "US",
+      "published": "2022-12-13T17:12:44-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "CULP"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0001193125-22-303901",
+      "url": "https://www.sec.gov/Archives/edgar/data/723603/0001193125-22-303901.txt",
+      "filer_id": "0001767199",
+      "filer_name": "Mill Road Capital III, L.P.",
+      "issuer_id": "0000723603",
+      "issuer_name": "CULP INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "893739-1158172",
+      "region": "US",
+      "published": "2023-03-06T09:01:08-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "SCOR"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000893739-23-000016",
+      "url": "https://www.sec.gov/Archives/edgar/data/893739/0000893739-23-000016.txt",
+      "filer_id": "0000893739",
+      "filer_name": "180 DEGREE CAPITAL CORP. /NY/",
+      "issuer_id": "0001158172",
+      "issuer_name": "COMSCORE, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1873893-1201792",
+      "region": "US",
+      "published": "2023-03-31T17:05:02-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "APEI"
+      ],
+      "historical_demand": "board",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-23-000806",
+      "url": "https://www.sec.gov/Archives/edgar/data/1873893/0000921895-23-000806.txt",
+      "filer_id": "0001873893",
+      "filer_name": "325 CAPITAL LLC",
+      "issuer_id": "0001201792",
+      "issuer_name": "AMERICAN PUBLIC EDUCATION INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1688522-1066194",
+      "region": "US",
+      "published": "2023-04-24T15:49:18-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "EGAN"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-23-000931",
+      "url": "https://www.sec.gov/Archives/edgar/data/1066194/0000921895-23-000931.txt",
+      "filer_id": "0001688522",
+      "filer_name": "Philotimo Fund, LP",
+      "issuer_id": "0001066194",
+      "issuer_name": "EGAIN Corp",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1383838-1000694",
+      "region": "US",
+      "published": "2023-04-27T14:52:43-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "NVAX"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001398344-23-007941",
+      "url": "https://www.sec.gov/Archives/edgar/data/1000694/0001398344-23-007941.txt",
+      "filer_id": "0001383838",
+      "filer_name": "SHAH CAPITAL MANAGEMENT",
+      "issuer_id": "0001000694",
+      "issuer_name": "NOVAVAX INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1580320-1808997",
+      "region": "US",
+      "published": "2023-08-30T09:18:16-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "AOUT"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001193805-23-001235",
+      "url": "https://www.sec.gov/Archives/edgar/data/1808997/0001193805-23-001235.txt",
+      "filer_id": "0001580320",
+      "filer_name": "ENGINE CAPITAL, L.P.",
+      "issuer_id": "0001808997",
+      "issuer_name": "American Outdoor Brands, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1346824-1671858",
+      "region": "US",
+      "published": "2023-08-31T17:25:13-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "SPRY"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001104659-23-097323",
+      "url": "https://www.sec.gov/Archives/edgar/data/1671858/0001104659-23-097323.txt",
+      "filer_id": "0001346824",
+      "filer_name": "RA CAPITAL MANAGEMENT, L.P.",
+      "issuer_id": "0001671858",
+      "issuer_name": "ARS Pharmaceuticals, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-1069533",
+      "region": "US",
+      "published": "2023-10-05T16:00:55-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "RGCO"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-23-000126",
+      "url": "https://www.sec.gov/Archives/edgar/data/807249/0000807249-23-000126.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0001069533",
+      "issuer_name": "RGC RESOURCES INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1103804-1162194",
+      "region": "US",
+      "published": "2023-10-16T16:30:16-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "LAB"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001140361-23-048351",
+      "url": "https://www.sec.gov/Archives/edgar/data/1162194/0001140361-23-048351.txt",
+      "filer_id": "0001103804",
+      "filer_name": "VIKING GLOBAL INVESTORS LP",
+      "issuer_id": "0001162194",
+      "issuer_name": "STANDARD BIOTOOLS INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1580320-884624",
+      "region": "US",
+      "published": "2023-11-03T17:15:22-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "OFIX"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-23-002456",
+      "url": "https://www.sec.gov/Archives/edgar/data/1580320/0000921895-23-002456.txt",
+      "filer_id": "0001580320",
+      "filer_name": "ENGINE CAPITAL, L.P.",
+      "issuer_id": "0000884624",
+      "issuer_name": "Orthofix Medical Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1308557-1448397",
+      "region": "US",
+      "published": "2023-11-24T08:25:46-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "SHIP"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001104659-23-120922",
+      "url": "https://www.sec.gov/Archives/edgar/data/1308557/0001104659-23-120922.txt",
+      "filer_id": "0001308557",
+      "filer_name": "Economou George",
+      "issuer_id": "0001448397",
+      "issuer_name": "Seanergy Maritime Holdings Corp.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1687509-1788999",
+      "region": "US",
+      "published": "2024-01-23T16:00:21-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "XPER"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-24-000112",
+      "url": "https://www.sec.gov/Archives/edgar/data/1687509/0000921895-24-000112.txt",
+      "filer_id": "0001687509",
+      "filer_name": "Rubric Capital Management LP",
+      "issuer_id": "0001788999",
+      "issuer_name": "Xperi Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1402258-1865631",
+      "region": "US",
+      "published": "2024-03-08T16:07:18-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "NN"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0001193805-24-000342",
+      "url": "https://www.sec.gov/Archives/edgar/data/1402258/0001193805-24-000342.txt",
+      "filer_id": "0001402258",
+      "filer_name": "Frischer Charles L",
+      "issuer_id": "0001865631",
+      "issuer_name": "NEXTNAV INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-58361",
+      "region": "US",
+      "published": "2024-04-19T16:14:33-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "LEE"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-24-000046",
+      "url": "https://www.sec.gov/Archives/edgar/data/807249/0000807249-24-000046.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0000058361",
+      "issuer_name": "LEE ENTERPRISES, Inc",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1676292-1399520",
+      "region": "US",
+      "published": "2024-05-08T18:33:59-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "STKS"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001193125-24-134445",
+      "url": "https://www.sec.gov/Archives/edgar/data/1676292/0001193125-24-134445.txt",
+      "filer_id": "0001676292",
+      "filer_name": "Hill Path Capital LP",
+      "issuer_id": "0001399520",
+      "issuer_name": "ONE Group Hospitality, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1959730-813298",
+      "region": "US",
+      "published": "2024-06-26T20:37:55-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "DXLG"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-24-001466",
+      "url": "https://www.sec.gov/Archives/edgar/data/813298/0000921895-24-001466.txt",
+      "filer_id": "0001959730",
+      "filer_name": "Fund 1 Investments, LLC",
+      "issuer_id": "0000813298",
+      "issuer_name": "DESTINATION XL GROUP, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1959730-1495320",
+      "region": "US",
+      "published": "2024-06-26T20:39:45-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "VRA"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-24-001467",
+      "url": "https://www.sec.gov/Archives/edgar/data/1959730/0000921895-24-001467.txt",
+      "filer_id": "0001959730",
+      "filer_name": "Fund 1 Investments, LLC",
+      "issuer_id": "0001495320",
+      "issuer_name": "Vera Bradley, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1491072-1701758",
+      "region": "US",
+      "published": "2024-07-09T16:23:48-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "LOVE"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001193125-24-176749",
+      "url": "https://www.sec.gov/Archives/edgar/data/1491072/0001193125-24-176749.txt",
+      "filer_id": "0001491072",
+      "filer_name": "Anson Funds Management LP",
+      "issuer_id": "0001701758",
+      "issuer_name": "Lovesac Co",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1767199-1436126",
+      "region": "US",
+      "published": "2024-07-09T20:07:56-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "MG"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0001193125-24-176872",
+      "url": "https://www.sec.gov/Archives/edgar/data/1767199/0001193125-24-176872.txt",
+      "filer_id": "0001767199",
+      "filer_name": "Mill Road Capital III, L.P.",
+      "issuer_id": "0001436126",
+      "issuer_name": "Mistras Group, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1730145-1683695",
+      "region": "US",
+      "published": "2024-09-05T17:46:48-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "IMXI"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-24-002101",
+      "url": "https://www.sec.gov/Archives/edgar/data/1683695/0000921895-24-002101.txt",
+      "filer_id": "0001730145",
+      "filer_name": "Voss Capital, LP",
+      "issuer_id": "0001683695",
+      "issuer_name": "International Money Express, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1472322-799850",
+      "region": "US",
+      "published": "2024-09-24T16:31:34-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "CRMT"
+      ],
+      "historical_demand": "strategy",
+      "matches": 1,
+      "event_id": "EDGAR:0001104659-24-102454",
+      "url": "https://www.sec.gov/Archives/edgar/data/799850/0001104659-24-102454.txt",
+      "filer_id": "0001472322",
+      "filer_name": "Nantahala Capital Management, LLC",
+      "issuer_id": "0000799850",
+      "issuer_name": "AMERICAS CARMART INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1655183-1867102",
+      "region": "US",
+      "published": "2024-10-23T19:06:45-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "EVTL"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001104659-24-110937",
+      "url": "https://www.sec.gov/Archives/edgar/data/1655183/0001104659-24-110937.txt",
+      "filer_id": "0001655183",
+      "filer_name": "Mudrick Capital Management, L.P.",
+      "issuer_id": "0001867102",
+      "issuer_name": "Vertical Aerospace Ltd.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1688522-1573221",
+      "region": "US",
+      "published": "2024-11-01T09:00:48-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "REAL"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-24-002415",
+      "url": "https://www.sec.gov/Archives/edgar/data/1688522/0000921895-24-002415.txt",
+      "filer_id": "0001688522",
+      "filer_name": "Philotimo Fund, LP",
+      "issuer_id": "0001573221",
+      "issuer_name": "TheRealReal, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1373604-1593899",
+      "region": "US",
+      "published": "2024-12-16T09:50:36-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "AVIR"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001373604-24-000114",
+      "url": "https://www.sec.gov/Archives/edgar/data/1593899/0001373604-24-000114.txt",
+      "filer_id": "0001373604",
+      "filer_name": "BML Investment Partners, L.P.",
+      "issuer_id": "0001593899",
+      "issuer_name": "Atea Pharmaceuticals, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1705447-886136",
+      "region": "US",
+      "published": "2025-01-08T10:17:56-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "SGA"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0001398344-25-000406",
+      "url": "https://www.sec.gov/Archives/edgar/data/1705447/0001398344-25-000406.txt",
+      "filer_id": "0001705447",
+      "filer_name": "GATE CITY CAPITAL MANAGEMENT, LLC",
+      "issuer_id": "0000886136",
+      "issuer_name": "SAGA COMMUNICATIONS INC",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "904853-1273685",
+      "region": "US",
+      "published": "2025-02-26T17:05:02-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "ADAM"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000904853-25-000003",
+      "url": "https://www.sec.gov/Archives/edgar/data/904853/0000904853-25-000003.txt",
+      "filer_id": "0000904853",
+      "filer_name": "Amster Howard",
+      "issuer_id": "0001273685",
+      "issuer_name": "NEW YORK MORTGAGE TRUST, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1580320-1590584",
+      "region": "US",
+      "published": "2025-02-26T17:22:46-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "CVEO"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-25-000625",
+      "url": "https://www.sec.gov/Archives/edgar/data/1590584/0000921895-25-000625.txt",
+      "filer_id": "0001580320",
+      "filer_name": "ENGINE CAPITAL, L.P.",
+      "issuer_id": "0001590584",
+      "issuer_name": "Civeo Corp",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1380585-1593899",
+      "region": "US",
+      "published": "2025-03-04T09:27:19-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "AVIR"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-25-000684",
+      "url": "https://www.sec.gov/Archives/edgar/data/1593899/0000921895-25-000684.txt",
+      "filer_id": "0001380585",
+      "filer_name": "Radoff Bradley Louis",
+      "issuer_id": "0001593899",
+      "issuer_name": "Atea Pharmaceuticals, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1263508-1737953",
+      "region": "US",
+      "published": "2025-03-07T17:07:29-05:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "REPL"
+      ],
+      "historical_demand": "board",
+      "matches": 1,
+      "event_id": "EDGAR:0001104659-25-021795",
+      "url": "https://www.sec.gov/Archives/edgar/data/1263508/0001104659-25-021795.txt",
+      "filer_id": "0001263508",
+      "filer_name": "BAKER BROS. ADVISORS LP",
+      "issuer_id": "0001737953",
+      "issuer_name": "Replimune Group, Inc.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1569866-1077688",
+      "region": "US",
+      "published": "2025-03-17T17:25:03-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "HOFT"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000950170-25-040487",
+      "url": "https://www.sec.gov/Archives/edgar/data/1569866/0000950170-25-040487.txt",
+      "filer_id": "0001569866",
+      "filer_name": "GLOBAL VALUE INVESTMENT CORP.",
+      "issuer_id": "0001077688",
+      "issuer_name": "HOOKER FURNISHINGS Corp",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-63296",
+      "region": "US",
+      "published": "2025-06-13T16:08:53-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "MATW"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-25-000083",
+      "url": "https://www.sec.gov/Archives/edgar/data/807249/0000807249-25-000083.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0000063296",
+      "issuer_name": "MATTHEWS INTERNATIONAL CORP",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1792126-1655759",
+      "region": "US",
+      "published": "2025-06-16T18:10:01-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "ARVN"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000935836-25-000426",
+      "url": "https://www.sec.gov/Archives/edgar/data/1655759/0000935836-25-000426.txt",
+      "filer_id": "0001792126",
+      "filer_name": "Logos Global Management LP",
+      "issuer_id": "0001655759",
+      "issuer_name": "ARVINAS, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "807249-876427",
+      "region": "US",
+      "published": "2025-08-01T16:03:27-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "MNRO"
+      ],
+      "historical_demand": "capital_return",
+      "matches": 1,
+      "event_id": "EDGAR:0000807249-25-000101",
+      "url": "https://www.sec.gov/Archives/edgar/data/807249/0000807249-25-000101.txt",
+      "filer_id": "0000807249",
+      "filer_name": "GAMCO INVESTORS, INC. ET AL",
+      "issuer_id": "0000876427",
+      "issuer_name": "MONRO, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "904853-1527590",
+      "region": "US",
+      "published": "2025-08-05T14:46:54-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "RC"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000904853-25-000005",
+      "url": "https://www.sec.gov/Archives/edgar/data/904853/0000904853-25-000005.txt",
+      "filer_id": "0000904853",
+      "filer_name": "Amster Howard",
+      "issuer_id": "0001527590",
+      "issuer_name": "Ready Capital Corp",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    },
+    {
+      "campaign_key": "1959730-1552800",
+      "region": "US",
+      "published": "2025-10-07T17:06:38-04:00",
+      "original_verified_flag": "True",
+      "historical_tickers_used": [
+        "TTSH"
+      ],
+      "historical_demand": "sale",
+      "matches": 1,
+      "event_id": "EDGAR:0000921895-25-002706",
+      "url": "https://www.sec.gov/Archives/edgar/data/1959730/0000921895-25-002706.txt",
+      "filer_id": "0001959730",
+      "filer_name": "Fund 1 Investments, LLC",
+      "issuer_id": "0001552800",
+      "issuer_name": "TILE SHOP HOLDINGS, INC.",
+      "missing": [],
+      "review_status": "pending_original_document_review"
+    }
+  ],
+  "ledger": [
+    {
+      "trade_id": "20261117-0869d3",
+      "ticker": "290A",
+      "side": "BUY",
+      "region": "JP",
+      "campaign_id": "E03606-290A",
+      "issues": [
+        "historical_non_board_lot"
+      ],
+      "filer_name": "株式会社三菱ＵＦＪフィナンシャル・グループ",
+      "issuer_name": "株式会社Synspective",
+      "current_signal_class": null,
+      "current_activist_evidence": null,
+      "local_notional": 175436.99480000001,
+      "entry_fx_from_state": null,
+      "cash_flow_eur_from_state": null,
+      "fx_independently_verified": false
+    },
+    {
+      "trade_id": "20261117-e1b30f",
+      "ticker": "6366",
+      "side": "BUY",
+      "region": "JP",
+      "campaign_id": "E03606-6366",
+      "issues": [
+        "historical_non_board_lot"
+      ],
+      "filer_name": "株式会社三菱ＵＦＪフィナンシャル・グループ",
+      "issuer_name": "千代田化工建設株式会社",
+      "current_signal_class": null,
+      "current_activist_evidence": null,
+      "local_notional": 175436.985,
+      "entry_fx_from_state": 0.005700051985489986,
+      "cash_flow_eur_from_state": -1017.4999335344853,
+      "fx_independently_verified": false
+    },
+    {
+      "trade_id": "20261121-40b5b5",
+      "ticker": "4290",
+      "side": "BUY",
+      "region": "JP",
+      "campaign_id": "E08957-4290",
+      "issues": [
+        "historical_non_board_lot"
+      ],
+      "filer_name": "三井住友ＤＳアセットマネジメント株式会社",
+      "issuer_name": "株式会社プレステージ・インターナショナル",
+      "current_signal_class": null,
+      "current_activist_evidence": null,
+      "local_notional": 173658.03499999997,
+      "entry_fx_from_state": 0.005758444601374713,
+      "cash_flow_eur_from_state": -1017.5001771783849,
+      "fx_independently_verified": false
+    },
+    {
+      "trade_id": "20261121-c443e1",
+      "ticker": "5381",
+      "side": "BUY",
+      "region": "JP",
+      "campaign_id": "E08957-5381",
+      "issues": [
+        "historical_non_board_lot"
+      ],
+      "filer_name": "三井住友ＤＳアセットマネジメント株式会社",
+      "issuer_name": "マイポックス株式会社",
+      "current_signal_class": null,
+      "current_activist_evidence": null,
+      "local_notional": 174426.0064,
+      "entry_fx_from_state": 0.005733090418821081,
+      "cash_flow_eur_from_state": -1017.5000672415533,
+      "fx_independently_verified": false
+    },
+    {
+      "trade_id": "20261117-0869d3-S",
+      "ticker": "290A",
+      "side": "SELL",
+      "region": "JP",
+      "campaign_id": "E03606-290A",
+      "issues": [
+        "historical_non_board_lot"
+      ],
+      "filer_name": "株式会社三菱ＵＦＪフィナンシャル・グループ",
+      "issuer_name": "株式会社Synspective",
+      "current_signal_class": null,
+      "current_activist_evidence": null,
+      "local_notional": 122092.4742,
+      "entry_fx_from_state": null,
+      "cash_flow_eur_from_state": null,
+      "fx_independently_verified": false
+    }
+  ]
+}
