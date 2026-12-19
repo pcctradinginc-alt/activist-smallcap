@@ -131,20 +131,46 @@ def important_proposal(text: str) -> tuple[bool, str | None]:
     return False, hits[0]
 
 
+def proposal_category(text: str | None) -> str:
+    """Separate substantiated issuer action from a legal reservation and control deals."""
+    purpose = _nfkc(text)
+    if not purpose:
+        return "unknown"
+    if re.search(r"資本業務提携契約|業務提携契約に基づ", purpose):
+        return "strategic_alliance"
+    clauses = re.split(r"[。\n]", purpose)
+    for clause in clauses:
+        if _NEG.search(clause):
+            continue
+        if re.search(r"状況に応じ|場合があ|可能性があ|ことがある|あり[得う]る|こともある", clause):
+            continue
+        if re.search(r"増配|特別配当|自己株式(?:の)?取得|取締役(?:候補|退任|.{0,10}選任|.{0,10}解[任職]|.{0,8}指名)|"
+                     r"事業.{0,14}譲渡|資産(?:の)?売却|有利子負債(?:の)?活用|株主資本(?:の)?抑制", clause):
+            if re.search(r"提案|求め|要求|要請|すべき|発行者に対し", clause):
+                return "specific_intervention"
+    if re.search(r"公開買付|完全子会社|非公開化|株式併合", purpose):
+        return "control_transaction"
+    if "重要提案行為" in purpose:
+        return "generic_or_negated_proposal"
+    return "no_specific_intervention"
+
+
 def parse_rows(rows: list[dict]) -> dict:
     out: dict = {"issuer_sec_code": None, "issuer_name": None, "purpose_text": None, "important_proposal": False,
                  "important_proposal_evidence": None, "holding_ratio": None, "previous_holding_ratio": None,
                  "total_shares_outstanding": None, "filer_name": None, "filer_names": [], "n_rows": len(rows)}
-    # Sec-Code des Emittenten (nicht den des Meldenden)
-    for r in _pick(rows, elems=("SecurityCodeOfIssuer", "IssuerSecurityCode"), labels=("発行者の証券コード",)) \
-            + _pick(rows, labels=("証券コード",), not_labels=("提出者",)):
-        c = normalize_sec_code(r[C_VAL])
-        if c:
-            out["issuer_sec_code"] = c
-            break
-    for r in _pick(rows, elems=("NameOfIssuer", "IssuerName", "NameOfIssuerOfStock"), labels=("発行者の名称", "発行者名")):
-        out["issuer_name"] = _nfkc(r[C_VAL])
-        break
+    # Only explicitly issuer-labelled fields establish the security identity.
+    codes = {normalize_sec_code(r[C_VAL]) for r in _pick(
+        rows, elems=("SecurityCodeOfIssuer", "IssuerSecurityCode"), labels=("発行者の証券コード",),
+        not_elems=("Filer", "Holder"), not_labels=("提出者", "共同保有者"))}
+    codes.discard(None)
+    names = {_nfkc(r[C_VAL]) for r in _pick(
+        rows, elems=("NameOfIssuer", "IssuerName", "NameOfIssuerOfStock"), labels=("発行者の名称", "発行者名"),
+        not_elems=("Filer", "Holder"), not_labels=("提出者", "共同保有者"))}
+    out["issuer_sec_code"] = next(iter(codes)) if len(codes) == 1 else None
+    out["issuer_name"] = next(iter(names)) if len(names) == 1 else None
+    out["issuer_role_conflict"] = len(codes) > 1 or len(names) > 1
+    out["issuer_role_explicit"] = len(codes) == 1 and len(names) == 1
     purp = _pick(rows, elems=("PurposeOfHolding",), labels=("保有目的",))
     if purp:
         out["purpose_text"] = max((r[C_VAL].strip() for r in purp), key=len)
