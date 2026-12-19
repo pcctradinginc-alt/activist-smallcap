@@ -21,7 +21,7 @@ from .stats import verdict
 
 SPLITS = {"train": (None, "2019-12-31"), "valid": ("2020-01-01", "2022-12-31"), "holdout": ("2023-01-01", None)}
 FREEZE = ROOT / "PROTOCOL_FREEZE.json"
-PROTOCOL_FILES = ["config/params.yaml", "config/risk_limits.yaml", "PROTOCOL.md", "src/activist/study/alpha.py",
+PROTOCOL_FILES = ["src/activist/research.py", "config/params.yaml", "config/risk_limits.yaml", "PROTOCOL.md", "src/activist/study/alpha.py",
                   "src/activist/study/stats.py", "src/activist/study/event_study.py", "src/activist/study/dataset.py",
                   "src/activist/study/dataset_eu.py", "src/activist/paper/execution.py", "src/activist/features/universe.py",
                   "src/activist/features/register.py", "src/activist/parse/filing13d.py",

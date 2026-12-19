@@ -3,7 +3,7 @@ from __future__ import annotations
 import csv, re
 from datetime import date, timedelta
 from ..common import JOURNAL, REPORTS, file_hash
-from .. import health
+from .. import health, research
 from .portfolio import SHADOW, TRADES, load_state, portfolio_value
 
 
@@ -57,7 +57,7 @@ def _status_text() -> list[str]:
             f"Alpha-Nachweis: {'JA' if p['yes'] else 'NEIN'} ({al['status']})" + (" | " + "; ".join(p["combos"]) if p["combos"] else ""),
             "Ungeklärte Fehler: " + ("; ".join(st["errors"]) if st["errors"] else "keine"),
             f"Champion vs. Challenger: {_champion_challenger()}",
-            f"Lernstatus: {p['learn']} abgeschlossene Kampagnen | {lr['status']} | aktiv: NEIN (Basisstrategie handelt)"
+            f"Lernstatus: {p['learn']} abgeschlossene Kampagnen | {lr['status']} | automatische Regeländerung: NEIN"
             + (f" | belastbare Merkmale: {', '.join(lr['robust_features'])}" if lr.get("robust_features") else ""), ""]
 
 
@@ -72,7 +72,7 @@ def _status_card(H) -> str:
         inner += H.text(H.e("; ".join(p["combos"])), 13, H.SUB)
     inner += '<div style="height:10px"></div>' + H.text("Ungeklärte Fehler: " + (H.e("; ".join(st["errors"])) if st["errors"] else "keine"), 14)
     inner += H.text("Champion vs. Challenger: " + H.e(_champion_challenger()), 14)
-    inner += H.text(f"Lernstatus: {p['learn']} abgeschlossene Kampagnen · {H.e(lr['status'])} · aktiv: NEIN"
+    inner += H.text(f"Lernstatus: {p['learn']} abgeschlossene Kampagnen · {H.e(lr['status'])} · automatische Regeländerung: NEIN"
                     + (" · belastbar: " + H.e(", ".join(lr["robust_features"])) if lr.get("robust_features") else ""), 14)
     return H.card("Systemstatus", inner)
 
@@ -89,7 +89,7 @@ def weekly(today: date | None = None) -> tuple[str, str]:
     perf = val / st["start_value"] - 1
     L = [f"WOCHENBERICHT PAPIERDEPOT – KW {today:%G-%V} (Stand {today})",
          "Schattenmodus: Regionen ohne bestandenen Nachweis sind mit [nicht nachgewiesen] markiert. Kein echtes Geld.", "",
-         *_status_text(),
+         *_status_text(), *research.lines(today), "",
          "DEPOT",
          f"Depotwert: {val:,.0f} € | Start {st['start_value']:,.0f} € am {st['start_date']} | Entwicklung {perf:+.2%}",
          f"Cash: {st['cash']:,.0f} € ({st['cash'] / val:.0%}) | Höchststand {st['peak_value']:,.0f} € | Rückgang {dd:.1%}",
@@ -150,6 +150,7 @@ def weekly_html(today: date | None = None) -> str:
                                        f'{st["cash"] / val:.0%}</span>'.replace(".", ",")),
                               ("Rückgang vom Hoch", H.signed(-dd) if dd > 0 else H.signed(0.0)),
                               ("Positionen", str(len(st["positions"])))]))]
+    cards.append(H.card("Forschung", "".join(H.text(H.e(line), 13) for line in research.lines(today))))
     rows = []
     for x in sorted(st["positions"].values(), key=lambda v: v["entry_date"]):
         r = x["last_eur"] / x["entry_eur"] - 1

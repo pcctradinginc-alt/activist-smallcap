@@ -25,9 +25,12 @@ jobs:
           PYTHONPATH: src
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
-        run: python -m activist.cli fetch --source all --days 2
+        run: python -m activist.cli fetch --source all --days 4
+      - name: Quellen vor der Simulation prüfen
+        env: {PYTHONPATH: src}
+        run: python -m activist.cli health --core EDGAR
       - name: Papierdepot (Schattenmodus)
-        if: success() && github.ref == 'refs/heads/main' && !inputs.dry_run && hashFiles('journal/PAUSE_PAPER') == ''
+        if: success() && github.ref == 'refs/heads/main' && !inputs.dry_run && github.event.schedule != '0 9 * * 1-5' && hashFiles('journal/PAUSE_PAPER') == ''
         env:
           PYTHONPATH: src
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
@@ -37,6 +40,13 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
         run: python -m activist.cli paper
+      - name: US-Forschung ohne Mailversand
+        if: success() && github.ref == 'refs/heads/main' && !inputs.dry_run && github.event.schedule != '0 9 * * 1-5'
+        timeout-minutes: 45
+        env:
+          PYTHONPATH: src
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m activist.research
       - name: Papierdepot und Bericht als Trockenlauf
         if: inputs.dry_run
         env:
@@ -58,6 +68,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && inputs.dry_run
         with:
+          retention-days: 1
           name: paper-dry-run
           path: |
             ${{ runner.temp }}/paper-dry-run/paper.log
@@ -68,7 +79,9 @@ jobs:
         if: always() && github.ref == 'refs/heads/main' && !inputs.dry_run
         run: |
           git config user.name "activist-bot"; git config user.email "actions@users.noreply.github.com"
-          git add data/events journal reports/health_*.json && git diff --cached --quiet || (git commit -m "data: Meldungen $(date -u +%F)" && ok=0; for i in 1 2 3 4 5 6 7 8; do git pull --rebase && git push && { ok=1; break; }; sleep $((RANDOM % 30 + 10)); done; [ $ok = 1 ])
+          git add data/events journal reports/health_*.json
+          if test -f reports/experiments.json; then git add reports/experiments.json; fi
+          git diff --cached --quiet || (git commit -m "data: Meldungen $(date -u +%F)" && ok=0; for i in 1 2 3 4 5 6 7 8; do git pull --rebase && git push && { ok=1; break; }; sleep $((RANDOM % 30 + 10)); done; [ $ok = 1 ])
       - name: Gesundheitsprüfung
         if: always()
         env: {PYTHONPATH: src}

@@ -131,3 +131,38 @@ Keine neuen Funktionen, Datenquellen oder Modelle – nur Korrekturen und Verein
   stehen in `activists.yaml`. Anlass: Papier-Käufe 2026-11-17 auf Meldungen der MUFG (595 von 2.198 JP-Kampagnen).
 - `activists.yaml`: Symphony Financial Partners ergänzt (echter Aktivist, sonst vom Namensfilter erfasst).
 - Neues Einfrieren; Nachweis nur vorwärts.
+
+## Vorwärtstest ab 20. Dezember 2026
+
+Der 19. Dezember ist der letzte ausgeschlossene Veröffentlichungstag. Die früheren
+Ergebnisse sind historisch und bereits eingesehen. Der einzige bestätigende Test
+bleibt die Basisstrategie mit geprüftem Identitätsregister, doppelter Kursprüfung,
+voller Beobachtungszeit und unverändertem Protokoll. Japan bleibt im Forschungsbetrieb.
+
+Die US-Experimente verwenden dieselben Order-, Kosten- und Portfoliogrenzen.
+Je Variante stehen virtuell 20.000 EUR zur Verfügung. Zulässig sind neue 13D-A-Signale
+mit Forderungsbeleg, früherer Emittentennotierung und zweitem Kursabgleich.
+Die zusätzliche manuelle Prüfung der Wertpapieridentität bleibt dem Haupttest vorbehalten.
+Das Referenzdepot der Experimente handelt alle so qualifizierten Fälle.
+Die Regeln werden vor der ersten Beobachtung festgelegt.
+
+- Aktivistenbilanz aus mindestens drei früher abgeschlossenen Referenzfällen mit positiver mittlerer Überrendite.
+- Verkauf, Board und Kapitalrückgabe jeweils anhand der geparsten Forderung.
+- Aufstockung bei erstmals gestiegener gemeldeter Beteiligungsquote innerhalb von 90 Tagen.
+- Verzögerung um 5, 10 und 20 beobachtete Handelstage ab Signalerfassung.
+- Rücksetzer von mindestens 5 Prozent zum Schlusskurs der Erfassung binnen 20 Handelstagen.
+- Mehrere Aktivisten mit verschiedenen Melder-IDs und Namen innerhalb von 30 Tagen.
+  Verbundene Fonds sind damit nicht sicher ausgeschlossen.
+
+Die Orders gelten frühestens ab dem nächsten Handelstag. Überlappende Positionen
+im selben Titel werden je Depot ausgeschlossen. Die zeitliche Auswertung trennt
+vor Jahresbeginn abgeschlossene Fälle von neuen Entscheidungen des Jahres.
+Ab 100 ausgereiften Fällen werden Bootstrap-Tests nach Emittent, Melder und
+Einstiegsmonat mit Holm-Korrektur über alle elf Depots ausgewiesen.
+Diese laufenden Diagnosen geben keine Strategie automatisch frei.
+
+Der Indexvergleich erfolgt mit IWM in EUR. Als zweite Referenz dient, wenn verfügbar,
+eine bei Entscheidung schon beobachtete, nicht ausgewählte Aktie aus derselben Branche.
+Marktkapitalisierung und Umsatz dürfen sich jeweils um höchstens den Faktor drei unterscheiden.
+Der Vergleich nutzt die Eröffnung des letzten Einstiegstags und den entsprechenden
+Ausstiegszeitpunkt, ohne Transaktionskosten der Referenz. Fehlende Vergleiche bleiben offen.
