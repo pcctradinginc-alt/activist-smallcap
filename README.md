@@ -1,3 +1,19 @@
+## Betriebsstand ab 19. Dezember 2026
+
+Nur Papierhandel. Der Tageslauf sammelt Meldungen mit vier Tagen Überlappung.
+Nach US-Schluss laufen das geprüfte Depot und getrennte US-Experimente.
+Samstags wird die Studie über alle Regionen vor dem Wochenbericht vollständig
+für die belegten Identitäten neu berechnet. Die breite ungeprüfte Studie bleibt manuell.
+
+- `journal/experiments.json` enthält Signale, Entscheidungen, Orders, Ausführungen und Tageswerte.
+- `reports/experiments.json` zeigt Erträge, Vergleichsgruppen und zeitliche Tests.
+- `reports/legacy/outcomes_20261118.csv` bewahrt den alten Stand der 81 Fälle.
+- `journal/PAUSE_PAPER` stoppt beide Simulationen. Es gibt keine Brokeranbindung.
+- Die Automatik verwendet öffentliche Standard-Runner, keine LLMs und keine kostenpflichtigen Fallbacks.
+  API-Limits und fehlende Identitätsnachweise können Lücken verursachen.
+- Regeln und Grenzen stehen im [Protokoll](PROTOCOL.md). Historische Angaben unten
+  gelten nur, soweit sie diesem Betriebsstand entsprechen.
+
 # activist-smallcap
 
 Forschungssystem zu Aktivisten-Beteiligungen bei Small Caps: **Research Protocol v1, Phase 0/1 – Datenbeschaffung und Ereignisstudie.**

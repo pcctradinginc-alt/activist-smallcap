@@ -1,6 +1,6 @@
 """Systemstatus: Lauf-Protokoll der Quellen und Gesamtstatus (Datenqualität, Alpha-Nachweis, Fehler, Lernfortschritt)."""
 from __future__ import annotations
-import glob, json
+import glob, json, os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from .common import REPORTS, ROOT, atomic_write_text
@@ -49,7 +49,11 @@ def status(path=None, study_json_glob=None, freeze_path=None, min_campaigns_lear
     now = now or datetime.now(timezone.utc)
     pattern = study_json_glob or REPORTS / "event_study_*.json"
     freeze = Path(freeze_path or ROOT / "PROTOCOL_FREEZE.json")
-    study = _latest_study(pattern)
+    if study_json_glob is None:
+        from .study.alpha import current_artifact
+        study = current_artifact(REPORTS)
+    else:
+        study = _latest_study(pattern)
     dq = {"verified_share": None, "n_events": None, "n_campaigns_valid": None, "n_campaigns_unverified": None}
     alpha = {"status": "kein Bericht", "per_combo": {}}
     learning = {"closed_campaigns": 0, "needed": min_campaigns_learning, "status": "zu wenig Daten"}
@@ -80,6 +84,19 @@ def status(path=None, study_json_glob=None, freeze_path=None, min_campaigns_lear
             errors.append(v["error"])
         elif not v["ok"]:
             errors.append(f"{k}: {v.get('error') or 'Lauf fehlgeschlagen'}")
+    if study_json_glob is None and path is None:
+        if os.getenv("STUDY_RESULT", "success") != "success":
+            errors.append("Aktuelle Studie fehlgeschlagen, frühere Ergebnisse können veraltet sein")
+        for reason,n in ((study or {}).get("result") or {}).get("quality_gaps",{}).items():
+            errors.append(f"Fehlender Nachweis ({n}): {reason}")
+        files = sorted(REPORTS.glob("event_study_*.json"))
+        if not study:
+            errors.append("Aktuelle Studie fehlt")
+        elif files and files[-1].stem[-8:].isdigit() and files[-1].stem[-8:] < (now-timedelta(days=8)).strftime("%Y%m%d"):
+            errors.append("Studie älter als acht Tage")
+        for key in CORE:
+            if key not in sources:
+                errors.append(key + " ohne Lauf")
     bad = [k for k, v in sources.items() if not v["ok"]]
     overall = "FAILED" if any(k in CORE for k in bad) else "DEGRADED" if bad else "OK"
     if freeze_path is None:                       # Standard: eingefroren UND unverändert (Prüfsummen)
@@ -89,6 +106,8 @@ def status(path=None, study_json_glob=None, freeze_path=None, min_campaigns_lear
             errors.append(fs["reason"])
     elif not freeze.exists():
         errors.append("Protokoll nicht eingefroren")
+    if errors and overall == "OK" and study_json_glob is None and path is None:
+        overall = "DEGRADED"
     return {"data_quality": dq, "alpha": alpha, "errors": errors, "learning": learning, "sources": sources, "overall": overall}
 
 

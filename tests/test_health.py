@@ -90,4 +90,5 @@ def test_cmd_health_exit_code(tmp_path, monkeypatch, capsys):
     assert e.value.code == 1 and "::error::EDGAR" in capsys.readouterr().out
     health.record_run("fetch", {"EDGAR": {"ok": True}})
     cli.main(["health", "--core", "EDGAR"])
-    assert "Gesamtstatus: OK" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "Gesamtstatus: DEGRADED" in output and "Aktuelle Studie fehlt" in output and "EDGAR: ok" in output

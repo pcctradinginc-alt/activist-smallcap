@@ -47,7 +47,7 @@ def ds():
 
 def test_run_variants_main_uses_stop_and_trades(ds):
     res, t = es.run(ds, price_loader, bench_loader)
-    assert set(t.variant) == {"main", "no_stop", "hold_21", "hold_63", "hold_126", "hold_252"}
+    assert set(t.variant) == {"main", "no_stop", "no_reduction", "hold_21", "hold_63", "hold_126", "hold_252"}
     assert set(t.campaign_key) == {"k1", "k2", "k3", "k4", "k5", "k7"}   # Ladefehler wird als nicht ausgeführtes Signal gezählt
     assert not t[t.campaign_key == "k7"].executed.any()
     crash = t[t.campaign_key == "k1"].set_index("variant")
@@ -61,8 +61,11 @@ def test_run_variants_main_uses_stop_and_trades(ds):
     assert main.loc["k4", "exit_reason"] == "offen (Datenende)"
     from activist.common import params as _p
     fee = _p()["costs"]["fixed_fee_eur_per_order"] / _p()["order"]["position_eur"]
-    cost = 2 * (0.005 + 0.0025 + fee)
-    assert crash.loc["main", "net_excess"] == pytest.approx(-0.4 - cost)
+    buy = 0.005 + 0.0025 + fee
+    sell = 0.005 + 0.0025 + fee / 0.6
+    assert crash.loc["main", "legacy_net_excess_local_approx"] == pytest.approx(-0.4 - buy - sell)
+    assert crash.loc["main", "net_excess"] == pytest.approx(0.6 * (1 - sell) / (1 + buy) - 1)
+    assert crash.loc["main", "cash_net_local"] == pytest.approx(0.6 * (1 - sell) / (1 + buy) - 1)
 
 
 def test_run_results_count_only_complete_trades(ds):
@@ -80,7 +83,8 @@ def test_run_no_variants_and_empty(ds):
     res, t = es.run(ds, price_loader, bench_loader, variants=False)
     assert set(t.variant) == {"main"}
     res2, t2 = es.run(ds.iloc[5:6], price_loader, bench_loader)
-    assert t2.empty and res2 == {"combos": {}, "execution": {}}
+    assert t2.empty and res2["combos"] == res2["execution"] == {}
+    assert res2["alpha"]["status"] == "nicht beurteilbar" and res2["data_quality"]["n_campaigns_valid"] == 0
 
 
 def test_run_exit_events_used_for_main_not_hold_variants():
@@ -103,3 +107,16 @@ def test_write_report_files(ds, tmp_path):
     assert len(pd.read_csv(tmp_path / "sub" / "r_dataset.csv")) == len(ds)
     js = json.loads((tmp_path / "sub" / "r.json").read_text())
     assert js["funnel"]["kampagnen"] == 10 and "US/A" in js["result"]["combos"]
+
+
+def test_separate_benchmark_currency_and_eur_cash_flow():
+    from activist.common import params
+    px = px_for("BOOM", "2022-02-01", "2023-05-01")
+    b = bench_loader("US", "2022-02-01", "2023-05-01")
+    r = es.run_campaign(row(1,"BOOM"),px,b,params(),fx_local=2.,
+                        fx_at=lambda d: 2. if str(d)<"2022-04-01" else 1.,
+                        bench_fx_at=lambda d: 1.)
+    assert r["complete"]
+    assert r["benchmark_eur"] == pytest.approx(0.)
+    assert r["exit_value_eur"] == pytest.approx(r["invested_eur"]*2.4)
+    assert r["net_excess"] == pytest.approx(r["net_eur"])
