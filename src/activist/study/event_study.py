@@ -243,6 +243,8 @@ def evaluate(t: pd.DataFrame, *, marks=None, benchmark_marks=None) -> dict:
                              "active": False, "n_train": 0, "n_valid": 0},
                    policy_comparisons={}, control_portfolios={})
         return res
+    if "complete" not in t:
+        t = t.assign(complete=False)
     names = sorted(t.variant.unique(), key=lambda v: v != "main")
     # Bestätigender Test (Train/Validierung/Holdout, nur geprüfte Daten, Holm) + Lernstatus
     from ..learn import ranker
@@ -446,6 +448,8 @@ def extremes(trades: pd.DataFrame) -> list[str]:
 
 
 def write_report(res: dict, funnel, ds: pd.DataFrame, trades: pd.DataFrame, path=None, bench_loader=None) -> str:
+    if not trades.empty and "complete" not in trades:
+        trades = trades.assign(complete=False)
     path = path or REPORTS / f"event_study_{date.today():%Y%m%d}.md"
     L = ["# Ereignisstudie – Research Protocol v1", "",
          "Haupttest: **qualifiziert:main** (Orderregeln, Ausstieg inkl. −30 %-Stopp, Kosten, gegen Regionsindex). "
@@ -480,7 +484,7 @@ def write_report(res: dict, funnel, ds: pd.DataFrame, trades: pd.DataFrame, path
                      f"{v['p_positive']:.0%} | {v.get('half1', 0):+.1%} / {v.get('half2', 0):+.1%} |")
         L.append("")
     L += extremes(trades)
-    if bench_loader is not None and not trades.empty:
+    if bench_loader is not None and {"complete", "gross", "net_excess"}.issubset(trades.columns) and not trades.empty:
         L += survivorship(ds, trades, bench_loader, params())
     L += alpha_section(res)
     L += learning_section(res)
@@ -495,6 +499,8 @@ def write_report(res: dict, funnel, ds: pd.DataFrame, trades: pd.DataFrame, path
                             "filer_id", "filer_name", "ticker", "url", "demand_evidence", "activist_evidence_kind",
                             "prior_proposal_count", "dq_missing") if c in out]
         atomic_write_text(path.parent / "campaign_outcomes.csv", out[cols].to_csv(index=False))   # Ergebnis je abgeschlossener Kampagne
+    elif path.parent == REPORTS:
+        atomic_write_text(path.parent / "campaign_outcomes.csv", "campaign_key,published,entry_date,exit_date,region,signal_class,net_excess,verified\n")
     card = (res.get("learning") or {}).get("card_full")
     from .alpha import _hashes
     hashes = _hashes()

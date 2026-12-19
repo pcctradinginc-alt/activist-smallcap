@@ -19,7 +19,7 @@ def audit(root=ROOT):
             for t in csv.DictReader(fh):
                 if t.get('variant') == 'main' and t.get('ticker'):
                     historical[(t.get('campaign_key'), t.get('published'))].add(t['ticker'])
-    with (root / "reports/campaign_outcomes.csv").open() as f:
+    with (root / "reports/legacy/outcomes_20261118.csv").open() as f:
         for row in csv.DictReader(f):
             matches = []
             for e in by_day[(row["region"], row["published"][:10])]:

@@ -31,7 +31,7 @@ def _parsed_cache() -> dict:
     if not CACHE.exists():
         return {}
     v = filing13d.PARSER_VERSION
-    return {j["url"]: j for j in map(json.loads, CACHE.read_text().splitlines()) if j and j.get("v") == v}
+    return {j["url"]: j for j in map(json.loads, CACHE.read_text().splitlines()) if j and not j.get("error") and j.get("v") == v}
 
 
 def _parse(url: str, cache: dict) -> dict:
@@ -77,7 +77,7 @@ def _ticker_certain(row: dict, px, d0: date, issuer_id: str, current: str | None
     return False
 
 
-def campaigns(events: list[dict], reg: Register) -> list[dict]:
+def campaigns(events: list[dict], reg: Register, *, include_cofilers=False) -> list[dict]:
     """Erstes Ereignis je Kampagne + spätere Ereignisse derselben Kampagne (für Ausstiege)."""
     by: dict[tuple, list] = {}
     for e in sorted(events, key=lambda e: e["published"]):
@@ -116,6 +116,8 @@ def campaigns(events: list[dict], reg: Register) -> list[dict]:
             break
     # Wolfsrudel / mehrere Vehikel einer Gruppe: je Emittent zählt nur die erste Kampagne innerhalb von 30 Tagen
     out.sort(key=lambda c: c["published"])
+    if include_cofilers:
+        return out
     last: dict[str, str] = {}
     dedup = []
     for c in out:
@@ -128,7 +130,7 @@ def campaigns(events: list[dict], reg: Register) -> list[dict]:
 
 
 def build(events: list[dict], end: date | None = None, parse_filings: bool = True,
-          since: str | None = None, *, confirmed_only=False, allow_universe_ablations=False) -> tuple[pd.DataFrame, Counter]:
+          since: str | None = None, *, confirmed_only=False, allow_universe_ablations=False, include_cofilers=False) -> tuple[pd.DataFrame, Counter]:
     p, lim = params(), risk_limits()["candidate"]
     reg = Register(events)
     funnel, rows, cache = Counter(), [], _parsed_cache()
@@ -139,7 +141,7 @@ def build(events: list[dict], end: date | None = None, parse_filings: bool = Tru
     evidence = load_evidence()
     cfg = p["universe"]["US"]
     end = end or date.today()
-    for c in campaigns(events, reg):
+    for c in (campaigns(events, reg, include_cofilers=True) if include_cofilers else campaigns(events, reg)):
         if since and c["published"] < since:      # Tagesbetrieb: nur neue Kampagnen, Historie bleibt für das Register
             continue
         funnel["kampagnen"] += 1

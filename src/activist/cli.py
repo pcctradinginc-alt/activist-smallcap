@@ -21,7 +21,7 @@ def cmd_fetch(a):
                 health_src.setdefault("EDGAR", {"ok": True, "n_new": 0})
             except Exception as e:     # ein Quellenfehler darf den Tageslauf (und das Papierdepot) nicht stoppen
                 print(f"::warning::EDGAR {d}: {e}")
-                health_src["EDGAR"] = {"ok": False, "n_new": 0, "error": str(e)[:200]}
+                health_src["EDGAR"] = {"ok": False, "n_new": 0, "error": type(e).__name__}
         n = store.append(evs)
         if "EDGAR" in health_src:
             health_src["EDGAR"]["n_new"] += n
@@ -37,8 +37,8 @@ def cmd_fetch(a):
                     if r["parse_errors"]:
                         health_src["EDINET"].update(ok=False, error=f"{r['parse_errors']} Dokumente nicht geparst")
                 except Exception as e:
-                    print(f"::warning::EDINET {d}: {e}")
-                    health_src["EDINET"] = {"ok": False, "n_new": 0, "error": str(e)[:200]}
+                    print(f"::warning::EDINET {d}: {type(e).__name__}")
+                    health_src["EDINET"] = {"ok": False, "n_new": 0, "error": type(e).__name__}
             else:
                 health_src["EDINET"] = {"ok": False, "n_new": 0, "error": "EDINET_API_KEY fehlt"}
         total += n
@@ -155,6 +155,7 @@ def cmd_study(a):
             return pd.Series(dtype=float)
 
     result = evaluate(trades, marks=marks, benchmark_marks=bench_marks)
+    result["data_quality"]["n_events"] = len(evs)
     result["confirmed_only"] = confirmed_only
     result["regional_funnel"] = append_study_stages(regional_funnel, ds, trades)
     print(write_report(result, funnel, ds, trades, bench_loader=bl))
@@ -170,7 +171,7 @@ def cmd_backfill_eu(a):
         _backfill_eu(a)
     except Exception as e:
         from .health import record_run
-        record_run("backfill-eu", {a.source: {"ok": False, "n_new": 0, "error": str(e)[:200]}})
+        record_run("backfill-eu", {a.source: {"ok": False, "n_new": 0, "error": type(e).__name__}})
         raise
 
 

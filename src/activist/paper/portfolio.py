@@ -97,11 +97,11 @@ def portfolio_value(st: dict, day: date, quotes: dict | None = None) -> float:
     return v
 
 
-def process_orders(st: dict, today: date, p: dict, loader=load_prices, fx=eur_per_unit):
+def process_orders(st: dict, today: date, p: dict, loader=load_prices, fx=eur_per_unit, *, ledger=None):
     for oid, o in list(st["orders"].items()):
         d0 = date.fromisoformat(o["published"][:10])
         if (today - date.fromisoformat(o["order_date"])).days > 10:      # hängende Order (keine Kurse) verfällt
-            book_shadow({"candidate_id": oid, "event_id": o["event_id"], "ticker": o["ticker"], "region": o["region"],
+            (book_shadow if ledger is None else ledger.append)({"candidate_id": oid, "event_id": o["event_id"], "ticker": o["ticker"], "region": o["region"],
                          "reason": "Order verfallen (keine Kurse)", "date": str(today)})
             del st["orders"][oid]; continue
         try:
@@ -129,7 +129,7 @@ def process_orders(st: dict, today: date, p: dict, loader=load_prices, fx=eur_pe
             cost = sum(x["cost_eur"] for x in details) / value_eur
             rate = value_eur / (qty * fill.price)
             if value_eur * (1 + cost) > st["cash"]:
-                book_shadow({"candidate_id": oid, "event_id": o["event_id"], "ticker": o["ticker"], "region": o["region"], "reason": "Cash am Fill nicht ausreichend", "date": str(today)})
+                (book_shadow if ledger is None else ledger.append)({"candidate_id": oid, "event_id": o["event_id"], "ticker": o["ticker"], "region": o["region"], "reason": "Cash am Fill nicht ausreichend", "date": str(today)})
                 del st["orders"][oid]
                 continue
             benchmark_entries = []
@@ -149,13 +149,13 @@ def process_orders(st: dict, today: date, p: dict, loader=load_prices, fx=eur_pe
                                     "buy_cost": cost, "fill_ratio": fill.fill_ratio, "last_eur": value_eur / qty,
                                     "entry_fills": details, "entry_debit_eur": debit,
                                     "benchmark_entries": benchmark_entries}
-            book_trade({"trade_id": oid, "event_id": o["event_id"], "campaign_id": o["campaign_key"], "ticker": o["ticker"],
+            (book_trade if ledger is None else ledger.append)({"trade_id": oid, "event_id": o["event_id"], "campaign_id": o["campaign_key"], "ticker": o["ticker"],
                         "region": o["region"], "side": "BUY", "order_date": o["order_date"],
                         "fill_date": str(fill.fill_date.date()), "price": round(fill.price, 4),
                         "qty": round(qty, 4), "cost_pct": round(cost, 5)})
             del st["orders"][oid]
         elif not fill.filled and days_seen >= p["order"]["max_fill_days"]:
-            book_shadow({"candidate_id": oid, "event_id": o["event_id"], "ticker": o["ticker"], "region": o["region"],
+            (book_shadow if ledger is None else ledger.append)({"candidate_id": oid, "event_id": o["event_id"], "ticker": o["ticker"], "region": o["region"],
                          "reason": "Order verfallen (Limit nicht erreicht)", "date": str(today)})
             del st["orders"][oid]
 
@@ -175,7 +175,7 @@ def _bench(region: str, day: date, field: str = "close") -> float | None:
 _bench_close = _bench   # Rückwärtskompatibilität (Tests)
 
 
-def process_exits(st: dict, today: date, p: dict, events: list[dict], loader=load_prices, fx=eur_per_unit):
+def process_exits(st: dict, today: date, p: dict, events: list[dict], loader=load_prices, fx=eur_per_unit, *, ledger=None):
     """Exakt dieselben Ausstiegsregeln wie die Ereignisstudie (simulate_exit): Aktivist reduziert -> nächste Eröffnung,
     Stopp −30 % -> am Auslösetag zu min(Eröffnung, Stopp), 252 Handelstage -> Schlusskurs. Kurse werden bei jedem Lauf
     neu geladen und sind nachträglich split-/dividendenbereinigt; der Einstieg wird deshalb auf die aktuelle Reihe
@@ -236,7 +236,7 @@ def process_exits(st: dict, today: date, p: dict, events: list[dict], loader=loa
         except (ValueError, OSError, TypeError, ArithmeticError):
             bret = None
         net_eur, excess = net_returns(debit, proceeds, bret)
-        st["closed"].append({**{k: pos.get(k) for k in ("ticker", "region", "activist", "entry_date", "signal_class",
+        st["closed"].append({**{k: pos.get(k) for k in ("event_id", "campaign_key", "issuer_id", "filer_id", "order_date", "peer", "ticker", "region", "activist", "entry_date", "signal_class",
                                                         "validated", "challenger_score", "challenger_selected")},
                              "exit_date": str(xd.date()), "reason": why, "gross": gross, "bench": bret,
                              "bench_missing": bret is None,
@@ -244,7 +244,7 @@ def process_exits(st: dict, today: date, p: dict, events: list[dict], loader=loa
                              "entry_fx_eur_per_local": er, "exit_fx_eur_per_local": rx,
                              "net_eur": net_eur,
                              "net_excess": excess, "return_model": "eur_cashflows_v1"})
-        book_trade({"trade_id": pid + "-S", "event_id": pos["event_id"], "campaign_id": pos["campaign_key"],
+        (book_trade if ledger is None else ledger.append)({"trade_id": pid + "-S", "event_id": pos["event_id"], "campaign_id": pos["campaign_key"],
                     "ticker": pos["ticker"], "region": pos["region"], "side": "SELL", "order_date": str(today),
                     "fill_date": str(xd.date()), "price": round(xp, 4), "qty": round(pos["qty"], 4),
                     "cost_pct": round(cost, 5)})
@@ -325,7 +325,7 @@ def new_signals(st: dict, today: date, p: dict, events: list[dict], since: str, 
     dd = 1 - portfolio_value(st, today) / st["peak_value"]
     factor = portfolio_size_factor(dd)
     for _, r in rows.iterrows():
-        r = r.to_dict()
+        r = {k: (None if isinstance(v, float) and pd.isna(v) else v) for k,v in r.to_dict().items()}
         cid = r.get("campaign_key")
         if not cid or cid in st["seen_campaigns"]:
             continue
@@ -333,6 +333,10 @@ def new_signals(st: dict, today: date, p: dict, events: list[dict], since: str, 
         oid = f"{today:%Y%m%d}-{hashlib.sha1(cid.encode()).hexdigest()[:6]}"
         status = r.get("status")
         if status == "qualifiziert" and "identity_status" in r:
+            if r.get("region") == "JP":
+                status = "gesperrt: Japan nur Forschung"
+            elif str(r.get("security_evidence_through") or "")[:10] < str(today):
+                status = "gesperrt: Identitätsbeleg abgelaufen"
             if r.get("verified") is not True or r.get("identity_verified") is not True:
                 status = "gesperrt: Identität oder Datenqualität ungeprüft"
         if status != "qualifiziert":
@@ -387,7 +391,7 @@ def run_day(today: date | None = None, events: list[dict] | None = None, rows: p
         return {"skipped": "bereits gelaufen"}      # verspäteter/doppelter Lauf erzeugt keine zweite Order
     events = events if events is not None else EventStore().all()
     events = [event for event in events if event["published"][:10] <= str(today)]
-    since = st.get("last_run") or str(today - timedelta(days=3))
+    since = min(st.get("last_run") or str(today), str(today - timedelta(days=7)))
     process_orders(st, today, p, loader, fx)
     process_exits(st, today, p, events, loader, fx)
     new_signals(st, today, p, events, since, rows, fx)
