@@ -165,7 +165,7 @@ def run_alpha(trades: pd.DataFrame, study_years: dict | None = None) -> dict:
     # A fresh hash cannot make those same historical campaigns unseen again.
     from datetime import date
     eligible_start = date.fromisoformat(fz["frozen_at"][:10])
-    hold = t[(t.split == "holdout") & (t.published.str[:10] > str(eligible_start))]
+    hold = t if t.empty else t[(t.split == "holdout") & (t.published.str[:10] > str(eligible_start))]
     pv, res = {}, {}
     for (reg, cls), g in hold.groupby(["region", "signal_class"]):
         key = f"{reg}/{cls}"
