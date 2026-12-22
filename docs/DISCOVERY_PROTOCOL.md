@@ -116,3 +116,8 @@ Insiderkäufer der letzten 90 Tage. Fehlend = Mitte; mindestens 5 der 8 müssen 
 
 **Stufen.** Entdeckung, Stichtage 2011–2016: Netto > 0 und Holm-p < 0,05 (netto, 4 Tests, Blocklänge 12 Monate). Validierung 2017–2020:
 nur der Kandidat mit dem kleinsten p, einmal, p < 0,0167 (dritter Versuch). Verschluss ab 2021: nur bei Bestehen, einmal, p < 0,05.
+
+## Läufe Fassung 4
+- **Entdeckung 2011–2016:** M3 besteht (n = 1.383, brutto +8,4 %, netto +4,3 %, 90 %: +1,5 % bis +7,4 %, Holm-p 0,0488, knapp).
+  M1 netto +2,6 % (p 0,17), M2 +4,3 % (p 0,14), M4 +6,4 % (nur 31 Fälle, p 0,10) bestehen nicht.
+- Kandidat für die einmalige Validierung 2017–2020: **M3, unverändert**, Grenze p < 0,0167.
