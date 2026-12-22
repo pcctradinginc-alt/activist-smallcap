@@ -40,7 +40,8 @@ def parse_final(raw: str) -> dict:
     """Endpreis nur aus einem Ergebnissatz; Sätze mit Höchst-/Mindestpreis, Spanne oder Bedingung zählen nicht."""
     t = clean(raw); r = {"final": None, "snip": None, "terminated": bool(re.search(r"(?i)(terminat|withdr[ae]w)\w* (the|its) (tender )?offer", t))}
     for m in re.finditer(rf"(?i)(?:has accepted|accepted|accept|has purchased|purchased|will purchase|expects to (?:accept|purchase))[^$]{{0,350}}?price of (?:only )?{MONEY}", t):
-        ctx = t[max(0, m.start() - 60):m.end() + 60]
+        pre = re.split(r"[a-z0-9]\. (?=[A-Z])", t[max(0, m.start() - 60):m.start()])[-1]      # nur derselbe Satz
+        ctx = pre + t[m.start():m.end() + 25]
         if re.search(r"(?i)(up to \$|not (?:greater|less|more|higher|lower) than|nor (?:less|greater)|maximum|minimum|range|\bif\b|would|offer to purchase (?:up to|for cash)|offering to|low end|high end)", ctx):
             continue
         if not re.search(r"(?i)(accept\w* for (?:purchase|payment)|has (?:accepted|purchased)|(?:preliminary|final) (?:results|count))", t[max(0, m.start() - 600):m.end() + 200]):
