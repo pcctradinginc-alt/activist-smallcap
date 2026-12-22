@@ -92,3 +92,25 @@ def evaluate(sel: dict, a: str, b: str, alpha: float) -> dict:
     for k in res:
         res[k] |= {"p_holm": hp[k], "pass": bool(res[k].get("net", -1) > 0 and hp[k] < alpha)}
     return res
+
+
+def main(data: str = "data/discovery", out: str = "reports/discovery_cross.json"):
+    """Fassung 4: Entdeckung aller Regeln, Validierung nur von M3, Verschluss nur bei Bestehen."""
+    import json
+    from .study import purchases
+    rd = lambda n: pd.read_parquet(f"{data}/{n}.parquet")
+    f4, fu, f13 = rd("form4"), rd("funda"), rd("f13d"); P = Panel(rd("ftd"), f4, rd("shares"), 252).benchmark(); b = purchases(f4)
+    sel = select(cross_sections(P, fu, b, "2016-12-31"), P); f = filers(f13[f13.filed <= "2016-12-31"], P)
+    sel["M4"] = dedupe(f[(f.hn >= 3) & (f.hm > 0)].sort_values("t"), 252)
+    res = {"entdeckung": evaluate(sel, "2011-01-01", "2016-12-31", 0.05)}
+    for name, a, e, lim in (("validierung", "2017-01-01", "2020-12-31", 0.0167), ("verschluss", "2021-01-01", "2099-01-01", 0.05)):
+        res[name] = evaluate({"M3": select(cross_sections(P, fu, b, e), P)["M3"]}, a, e, lim)
+        if not res[name]["M3"]["pass"]:
+            break
+    with open(out, "w") as h:
+        json.dump(res, h, indent=1)
+    return res
+
+
+if __name__ == "__main__":
+    print(main())
