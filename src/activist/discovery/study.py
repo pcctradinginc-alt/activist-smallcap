@@ -83,7 +83,7 @@ def context(o: pd.DataFrame, f13: pd.DataFrame) -> pd.DataFrame:
     return o.assign(d13=m.set_index("index").d13d.notna().reindex(o.index).to_numpy())
 
 
-def dedupe(d: pd.DataFrame) -> pd.DataFrame:
+def dedupe(d: pd.DataFrame, H: int = H) -> pd.DataFrame:
     last, keep = {}, []
     for i, c, t in zip(d.index, d.cik, d.t):
         if t - last.get(c, -10**9) >= H:
@@ -99,7 +99,7 @@ def ridge(d: pd.DataFrame, P: Panel) -> pd.Series:
     pick = pd.Series(False, index=d.index); ex = pd.Series(np.clip(d.ex, -1, 1.5), index=d.index)
     for y in range(2012, P.days[-1].year + 1):
         t0 = np.searchsorted(P.days.to_numpy(), np.datetime64(f"{y}-01-01"))
-        tr = (d.t + H + 15 < t0) & ex.notna(); te = d.entry.dt.year == y
+        tr = (d.t + P.h + 15 < t0) & ex.notna(); te = d.entry.dt.year == y
         if tr.sum() < 1000 or not te.any():
             continue
         mu, sd = X[tr].mean(), X[tr].std().replace(0, 1)
@@ -116,7 +116,7 @@ def hypotheses(o: pd.DataFrame, d13: pd.DataFrame, P: Panel, data_start) -> dict
            "H4": I[big & old & ~(I.gap < 730)], "H5": I[I.cfo & mid], "H6": o[o.ten & ~o.insider & (o.s30 >= 250e3)],
            "H7": I[big & (I.dpct >= 0.25)], "H8": d13, "H9": I[mid & (I.ftd >= 0.003)]}
     m = I[mid]; sel["H10"] = m[ridge(m, P)]
-    return {k: dedupe(v.sort_values("t")) for k, v in sel.items()}
+    return {k: dedupe(v.sort_values("t"), P.h) for k, v in sel.items()}
 
 
 def boot(x: np.ndarray, month: np.ndarray, reps: int = 5000, block: int = 6, seed: int = 7):
@@ -147,7 +147,7 @@ def stage(ev: dict, name: str, net: bool) -> dict:
         if len(x) >= 30:
             g = x.ex.to_numpy(dtype=float); nt = g - x.cost.to_numpy(); mo = (x.entry.dt.year * 12 + x.entry.dt.month).to_numpy()
             p, _ = boot(nt if net else g, mo); _, ci = boot(nt, mo)
-            r |= {"gross": g.mean(), "net": nt.mean(), "net_ci90": list(ci), "median": float(np.median(g)), "hit": float((nt > 0).mean()), "p": p}
+            r |= {"gross": float(g.mean()), "net": float(nt.mean()), "net_ci90": [float(c) for c in ci], "median": float(np.median(g)), "hit": float((nt > 0).mean()), "p": p}
         res[k] = r
     h = holm({k: r.get("p", np.nan) for k, r in res.items()}) if res else {}
     for k in res:
@@ -177,5 +177,27 @@ def run(data: str = "data/discovery", out: str = "reports/discovery.json", max_s
     print(info); Path(out).write_text(json.dumps(res, ensure_ascii=False, indent=1)); return res, P, o
 
 
+
+def k1(o: pd.DataFrame, h: int = 252) -> pd.DataFrame:
+    """Eingefrorener Kandidat K1 (Protokoll, Fassung 2)."""
+    return dedupe(o[o.insider & (o.n30 >= 3) & (o.cap < 300e6)].sort_values("t"), h)
+
+
+def confirm(data: str = "data/discovery", out: str = "reports/discovery_k1.json"):
+    """K1: Validierung; der Verschluss wird nur bei Bestehen berechnet."""
+    rd = lambda n: pd.read_parquet(Path(data) / f"{n}.parquet")
+    f4, f13 = rd("form4"), rd("f13d"); P = Panel(rd("ftd"), f4, rd("shares"), 252).benchmark()
+    o = attach(context(purchases(f4), f13), P); o = o[(o.px / o.px0).between(0.5, 2)]
+    ev = {"K1": k1(o)}; res = {}
+    for s in ("validierung", "verschluss"):
+        res[s] = stage(ev, s, True)["K1"]; print(s, res[s])
+        if not res[s]["pass"]:
+            break
+    Path(out).write_text(json.dumps(res, ensure_ascii=False, indent=1)); return res, P, o
+
+
 if __name__ == "__main__":
-    run(max_stage=sys.argv[1] if len(sys.argv) > 1 else "entdeckung")
+    if sys.argv[1:] == ["k1"]:
+        confirm()
+    else:
+        run(max_stage=sys.argv[1] if len(sys.argv) > 1 else "entdeckung")

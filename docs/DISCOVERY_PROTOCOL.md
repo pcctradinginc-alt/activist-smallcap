@@ -40,3 +40,18 @@ Auch ein Bestehen aller Stufen ist kein Beweis: Nachweis erst durch den Vorwärt
 
 ## Protokoll der Läufe
 - Vor Stufe 1: Splitliste um 1:6, 1:7, 1:8 ergänzt (Apple 2014 nicht erkannt). Abgleich mit Yahoo, 150 Zufallsfälle: Korrelation der 126-Tage-Rendite 0,976, Median-Abweichung 0,5 Prozentpunkte; für 122 von 272 Versuchen lieferte Yahoo keine vergleichbare Reihe.
+- **Stufe 1 (2010–2016), v1:** keine Hypothese besteht. H1 (+3,2 % brutto, Holm 0,004) und H10 (+3,7 %, Holm 0,002) haben einen
+  Bruttovorsprung, die Kosten zehren ihn auf. H8 (neue 13D) brutto −2,8 %. 2017 ff. nicht berechnet.
+- **Weitere Suche nur in 2010–2016 (32 Zeilen: 16 Varianten × 126/252 Tage).** Beste: K1 unten; der dortige Wert ist durch Auswahl
+  geschönt. Prüfungen: ohne 10 beste Fälle +4,7 % brutto; netto positiv bis 8 % Kosten; auch 1 oder 2 Insider wirken in dieser
+  Größenklasse (+6,7 %, +8,2 %), das Cluster ist also nicht der alleinige Träger. Placebo: gleiche Firmen ohne Kauf ±180 Tage
+  −4,8 %, Zufallsaktien unter 300 Mio. $ −4,3 %.
+
+## Fassung 2 (2026-12-22, festgelegt vor jeder Berechnung für 2017 ff.)
+Einziger Kandidat **K1**: mindestens 3 verschiedene Organmitglieder kaufen binnen 30 Tagen (H1), Marktwert 50 bis unter 300 Mio. $,
+Haltedauer **252** Handelstage, je Emittent ein Ereignis in 252 Tagen, Kosten 4,5 %. Alles andere wie oben.
+- **Validierung** Einstieg 2017–2020: Nettomittel > 0 und p < 0,05 (einseitig, netto). Ein Test, daher keine Korrektur.
+- **Verschluss** Einstieg ab 2021 mit voller Haltedauer: nur bei bestandener Validierung, einmal, gleiche Bedingung.
+- Scheitert K1, wird es verworfen und nicht nachgebessert.
+
+## Protokoll der Läufe, Fassung 2

@@ -24,7 +24,8 @@ def split_factors(p: np.ndarray) -> np.ndarray:
 
 
 class Panel:
-    def __init__(self, ftd: pd.DataFrame, form4: pd.DataFrame, shares: pd.DataFrame):
+    def __init__(self, ftd: pd.DataFrame, form4: pd.DataFrame, shares: pd.DataFrame, h: int = H):
+        self.h = h
         f4 = form4[["filed", "cik", "symbol"]].dropna().drop_duplicates()
         f4 = f4[~f4.symbol.isin(["NONE", "N/A", "NA", ""])]
         f4["symbol"] = f4.symbol.str.replace(r"[.\-/ ]", "", regex=True)
@@ -96,7 +97,7 @@ class Panel:
         T, N = self.adj.shape
         ff = pd.DataFrame(self.adj).ffill().to_numpy(); ffr = pd.DataFrame(self.rawc).ffill().to_numpy()
         seen_later = pd.DataFrame(np.isfinite(self.adj)[::-1]).cummax().to_numpy()[::-1]
-        out = np.full((T, N), np.nan, "float32")
+        out = np.full((T, N), np.nan, "float32"); H = self.h
         for t in range(T - H - EXIT_WAIT):
             e = self.next[t + H]
             gone = ~np.isfinite(e) & ~seen_later[t + H]
@@ -117,7 +118,7 @@ class Panel:
     def benchmark(self):
         """Je Woche: Zellgrenzen und mittlere Folgerendite; Kursbeobachtung in dieser Woche nötig (wie beim Ereignis)."""
         self.bench = {}
-        for w in range(130, len(self.days) - H - EXIT_WAIT, 5):
+        for w in range(130, len(self.days) - self.h - EXIT_WAIT, 5):
             ok, cap = self.universe(w); mom = self.mom(w)
             r = np.full(len(self.ids), np.nan)
             for d in range(4, -1, -1):
