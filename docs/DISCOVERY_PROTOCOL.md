@@ -39,3 +39,4 @@ ausgeschiedene Hypothesen nicht berechnet und nicht angezeigt. Fehlerkorrekturen
 Auch ein Bestehen aller Stufen ist kein Beweis: Nachweis erst durch den Vorwärtstest.
 
 ## Protokoll der Läufe
+- Vor Stufe 1: Splitliste um 1:6, 1:7, 1:8 ergänzt (Apple 2014 nicht erkannt). Abgleich mit Yahoo, 150 Zufallsfälle: Korrelation der 126-Tage-Rendite 0,976, Median-Abweichung 0,5 Prozentpunkte; für 122 von 272 Versuchen lieferte Yahoo keine vergleichbare Reihe.
