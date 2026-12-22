@@ -39,6 +39,22 @@ def test_status_in_text_and_html():
     assert "HTTP 500" in html and "7 / 200" in html
 
 
+def test_weekly_engine_block_optional_and_never_fatal(env):
+    r, j = env / "reports", env / "journal"
+    assert "LERN-ENGINE" not in report.weekly(date(2026, 1, 3))[1]
+    (r / "engine.json").write_text("kaputt")
+    assert "LERN-ENGINE" not in report.weekly(date(2026, 1, 3))[1]
+    (r / "engine.json").write_text(json.dumps({"date": "2027-01-03", "evidence": [
+        {"break_even_eur": None}, {"break_even_eur": float("nan")}, {"break_even_eur": 2300.0}, {"break_even_eur": 1150.2}]}))
+    ev = [{"event": "registriert", "rule": x} for x in ("insider", "cfo", "ceo")]
+    ev += [{"event": "bestätigt", "rule": "cfo"}, {"event": "verworfen", "rule": "ceo"}]
+    (j / "engine_registry.jsonl").write_text("".join(json.dumps(e) + "\n" for e in ev), encoding="utf-8")
+    _, body = report.weekly(date(2026, 1, 3))
+    assert "1 aktiv | 1 bestätigt | 1 verworfen" in body and "ab 1.150 € je Position" in body
+    html = report.weekly_html(date(2026, 1, 3))
+    assert "Lern-Engine" in html and "ab 1.150 € je Position" in html
+
+
 def test_weekly_has_three_required_items():
     _, body = report.weekly(date(2026, 1, 3))
     for label in ("Alpha-Nachweis:", "Champion vs. Challenger:", "Lernstatus:"):

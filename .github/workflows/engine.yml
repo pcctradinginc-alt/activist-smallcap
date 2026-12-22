@@ -1,0 +1,32 @@
+name: engine
+# Lern-Engine (docs/ENGINE.md): monatlich SEC-Massendaten laden, Regeln prüfen und registrieren. Kein Handel, keine Mails.
+on:
+  schedule:
+    - cron: "0 6 3 * *"       # monatlich am 3., 06:00 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: engine
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt pyarrow
+      - run: python -m activist.discovery.fetch
+        env:
+          PYTHONPATH: src
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      - run: python -m activist.discovery.engine
+        env: {PYTHONPATH: src}
+      - name: Commit (append-only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "activist-bot"; git config user.email "actions@users.noreply.github.com"
+          for f in journal/engine_registry.jsonl reports/engine.md reports/engine.json; do
+            if test -f "$f"; then git add "$f"; fi
+          done
+          git diff --cached --quiet || (git commit -m "engine: Lauf $(date -u +%F)" && ok=0; for i in 1 2 3 4 5 6 7 8; do git pull --rebase && git push && { ok=1; break; }; sleep $((RANDOM % 30 + 10)); done; [ $ok = 1 ])

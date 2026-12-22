@@ -37,6 +37,8 @@ src/activist/
   study/    event_study.py, stats.py         Ereignisstudie, Bootstrap, Nachweiskriterien
   risk/     rules.py                         ein Regelwerk: Kandidatenregeln (inkl. Großaktionär, Quartalszahlen-Sperre) + Portfolio-Risikotor (Studie und Papierdepot)
   learn/    ranker.py                        Challenger (Schattenmodus, handelt nicht)
+  discovery/  fetch.py, panel.py, study.py   Entdeckungsstudie mit SEC-Massendaten (docs/DISCOVERY_PROTOCOL.md)
+              engine.py                      Lern-Engine, nur vorwärts gültig, handelt nicht (docs/ENGINE.md)
   health.py                                  Systemstatus, Quellen-Überwachung
   notify/   mail.py                          E-Mail (SMTP)
   cli.py                                     Kommandozeile
@@ -44,7 +46,7 @@ data/       events (append-only JSONL), prices
 journal/    trades.csv, shadow.csv, decisions/
 reports/    Studienberichte
 tests/      Offline-Tests (pytest)
-.github/workflows/  ci, daily, weekly_status
+.github/workflows/  ci, daily, weekly_status, engine (monatlich)
 ```
 
 ## Alpha-Protokoll
@@ -78,6 +80,8 @@ python -m activist.cli study [--main-only]  # Stufe 1: Kurse laden (Cache), simu
 python -m activist.cli study --reuse        # Stufe 2: Statistik nur aus gespeicherten Trades neu rechnen – ohne Netz, Sekunden
 python -m activist.cli health               # Systemstatus; Exit-Code 1 bei Ausfall (siehe Systemstatus)
 python -m activist.cli paper                # Papierdepot-Tageslauf
+python -m activist.discovery.fetch          # SEC-Massendaten nach data/discovery (benötigt pyarrow)
+python -m activist.discovery.engine         # Lern-Engine: prüfen und registrieren -> reports/engine.md, journal/engine_registry.jsonl
 python -m activist.cli freeze --note "..."  # Protokoll einfrieren (Prüfsummen aller ergebnisrelevanten Dateien)
 ```
 

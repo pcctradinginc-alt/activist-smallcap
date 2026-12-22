@@ -1,6 +1,6 @@
 """Wochenbericht: offene Positionen, Entwicklung, Cash, Depotwert, Rückgang, verworfene Kandidaten der Woche."""
 from __future__ import annotations
-import csv, re
+import csv, json, re
 from datetime import date, timedelta
 from ..common import JOURNAL, REPORTS, file_hash
 from .. import health, research
@@ -81,6 +81,20 @@ def _pct(v):
     return "nicht verfügbar" if v is None else f"{v:+.1%}"
 
 
+def _engine_lines() -> list[str]:
+    """Kurzblock zur Lern-Engine (docs/ENGINE.md). Fehlt oder klemmt etwas, entfällt er; der Wochenbericht geht immer raus."""
+    try:
+        from ..discovery import engine
+        out = json.loads((REPORTS / "engine.json").read_text(encoding="utf-8"))
+        s = [v["status"] for v in engine.state(engine.load_registry(JOURNAL / "engine_registry.jsonl")).values()]
+        be = [v for e in out["evidence"] if (v := e.get("break_even_eur")) and v == v]                 # ohne None/NaN
+        best = f"ab {min(be):,.0f} € je Position (auswahlverzerrt)" if be else "bei keiner Positionsgröße"
+        return [f"LERN-ENGINE (Stand {out['date']})", f"Regeln: {s.count('aktiv')} aktiv | {s.count('bestätigt')} bestätigt | "
+                f"{s.count('verworfen')} verworfen", f"Beste Regel im Vorwissen deckt die Kosten {best}"]
+    except Exception:
+        return []
+
+
 def weekly(today: date | None = None) -> tuple[str, str]:
     today = today or date.today()
     st = load_state()
@@ -126,6 +140,8 @@ def weekly(today: date | None = None) -> tuple[str, str]:
     L += [f"- {r['ticker'] or '?'} ({r['region']}): {r['reason']}" for r in rows[:25]] or ["keine"]
     if len(rows) > 25:
         L.append(f"… und {len(rows) - 25} weitere")
+    if eng := _engine_lines():
+        L += ["", *eng]
     L += ["", f"Journal-Prüfwert: {file_hash(TRADES) if TRADES.exists() else '-'}",
           "Papier-Trades aus einem Forschungssystem. Keine Anlageberatung."]
     body = "\n".join(_de(l) if not l.startswith("Journal-Prüfwert") else l for l in L)
@@ -151,6 +167,8 @@ def weekly_html(today: date | None = None) -> str:
                               ("Rückgang vom Hoch", H.signed(-dd) if dd > 0 else H.signed(0.0)),
                               ("Positionen", str(len(st["positions"])))]))]
     cards.append(H.card("Forschung", "".join(H.text(H.e(line), 13) for line in research.lines(today))))
+    if eng := _engine_lines():
+        cards.append(H.card("Lern-Engine", "".join(H.text(H.e(_de(line)), 13) for line in eng)))
     rows = []
     for x in sorted(st["positions"].values(), key=lambda v: v["entry_date"]):
         r = x["last_eur"] / x["entry_eur"] - 1

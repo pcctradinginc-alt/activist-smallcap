@@ -2,6 +2,7 @@ name: fill-prices
 # Füllt bei Bedarf den Tiingo-Kurs-Cache für qualifizierte US-Kampagnen (Gratis-Tarif ~50 Abrufe/Stunde).
 # Schreibt nur in den Actions-Cache, nicht ins Repo. Ist nichts mehr offen, endet der Lauf nach Sekunden.
 on:
+  schedule: [{cron: "20 */3 * * *"}]   # alle 3 Stunden; 8 × ≤45 Abrufe/Tag liegen unter dem Tageslimit
   workflow_dispatch:
 concurrency: study
 jobs:
