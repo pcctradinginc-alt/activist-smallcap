@@ -94,3 +94,25 @@ Je weiterem Bestätigungsversuch ist die p-Grenze zu verschärfen.
 | 10 € | +2.1 % | 6.169 | 55 |
 | 5 € | +3.1 % | 2.801 | 25 |
 | 1 € | +3.9 % | 1.761 | 16 |
+
+## Fassung 4: Querschnitt und Aktivisten-Bilanz (2026-12-22, festgelegt vor jeder Berechnung)
+Grund: Ereignisse sind zu selten für einen Nachweis. Ein monatlicher Querschnitt liefert mehr Fälle.
+
+**Daten.** XBRL-Frames der SEC (Jahreswerte und Stichtage), nutzbar erst 120 Tage nach Periodenende. Grenze: Frames zeigen den
+zuletzt gemeldeten Wert, spätere Berichtigungen sind also möglich.
+**Universum** wie bisher (50 Mio. bis 2 Mrd. $, ab 1 $). **Bildung** alle 21 Handelstage, Einstieg erster Kurs nach dem Stichtag
+(höchstens 5 Tage), Haltedauer 252 Tage. **Vergleich** Mittel aller Universumsaktien desselben Stichtags. **Kosten** wie bisher (3,5/4,5 %).
+
+Merkmale als Rang im Querschnitt: Eigenkapital/Marktwert, operativer Cashflow/Marktwert, Gewinn/Bilanzsumme, Kasse/Marktwert,
+Verwässerung über 1 Jahr (weniger = besser), Kursentwicklung 126 Tage, Schwankung 126 Tage (weniger = besser),
+Insiderkäufer der letzten 90 Tage. Fehlend = Mitte; mindestens 5 der 8 müssen vorliegen.
+
+| | Regel (je Stichtag die 20 besten Aktien) |
+|---|---|
+| M1 | gleichgewichtetes Mittel der Ränge |
+| M2 | Ridge auf den Rängen, jährlich vorwärts trainiert, nur abgeschlossene Fälle |
+| M3 | M1 nur unter Aktien mit mindestens 2 Insiderkäufern in 90 Tagen (beste 20 oder alle) |
+| M4 | neue 13D eines Melders mit mindestens 3 abgeschlossenen früheren Fällen und positivem mittlerem Vorsprung daraus |
+
+**Stufen.** Entdeckung, Stichtage 2011–2016: Netto > 0 und Holm-p < 0,05 (netto, 4 Tests, Blocklänge 12 Monate). Validierung 2017–2020:
+nur der Kandidat mit dem kleinsten p, einmal, p < 0,0167 (dritter Versuch). Verschluss ab 2021: nur bei Bestehen, einmal, p < 0,05.
