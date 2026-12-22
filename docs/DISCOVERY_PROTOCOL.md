@@ -55,3 +55,5 @@ Haltedauer **252** Handelstage, je Emittent ein Ereignis in 252 Tagen, Kosten 4,
 - Scheitert K1, wird es verworfen und nicht nachgebessert.
 
 ## Protokoll der Läufe, Fassung 2
+- **Validierung K1 (einmalig, Commit 42cf842):** n = 445, brutto +6,6 %, netto +2,1 % (90 %: −3,3 % bis +6,8 %), Median brutto −4,8 %,
+  p = 0,26 → **nicht bestanden, K1 verworfen**. Verschluss ab 2021 nicht berechnet und weiter unberührt.
