@@ -57,3 +57,23 @@ Haltedauer **252** Handelstage, je Emittent ein Ereignis in 252 Tagen, Kosten 4,
 ## Protokoll der Läufe, Fassung 2
 - **Validierung K1 (einmalig, Commit 42cf842):** n = 445, brutto +6,6 %, netto +2,1 % (90 %: −3,3 % bis +6,8 %), Median brutto −4,8 %,
   p = 0,26 → **nicht bestanden, K1 verworfen**. Verschluss ab 2021 nicht berechnet und weiter unberührt.
+
+## Fassung 3: Odd-Lot-Rückkaufangebote (2026-12-22, festgelegt vor jeder Renditeberechnung)
+**Mechanismus.** Bei Rückkaufangeboten (SC TO-I) werden Bestände unter 100 Aktien oft vorrangig und voll bedient. Der Vorteil ist
+auf rund 99 Aktien je Depot begrenzt und deshalb für große Anleger uninteressant.
+
+**Fälle.** Erstmeldung SC TO-I, keine Fonds, Stammaktien, Vorrang für unter 100 Aktien im Text, Preis oder Spanne lesbar,
+kein Optionstausch, Emittent im Kurspanel. **Einstieg** erster Schlusskurs ab dem Handelstag nach der Meldung (höchstens 5 Tage).
+**Stückzahl** 99, höchstens 1.600 $; mindestens 300 $.
+**Erlös.** Gemeldeter Endpreis; fehlt er: unteres Ende der Spanne. Abgebrochen: Marktkurs nach Ablauf. Ein höherer Marktkurs am
+Ende wird nicht gutgeschrieben. **Kosten** 2 × 11 $ je Position, 2 × 0,25 %, halbe Spanne 1 % beim Kauf.
+**Vergleich** mittlere Rendite des Universums über dieselben Tage.
+
+| | Regel |
+|---|---|
+| T1 | alle Fälle mit Einstieg höchstens zum oberen Ende der Spanne |
+| T2 | Einstieg mindestens 2 % unter dem unteren Ende |
+
+**Stufen.** Entdeckung 2010–2018: Nettovorsprung > 0, Holm-p < 0,05 über T1 und T2. Bestätigung ab 2019: nur Überlebende, einmal,
+p < 0,025 (zweiter Bestätigungsversuch dieser Studie). Bootstrap über Monate wie oben. Textauswertung wird nur anhand der
+Dokumente geprüft und korrigiert, nie anhand der Renditen.
