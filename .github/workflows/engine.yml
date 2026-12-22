@@ -26,7 +26,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "activist-bot"; git config user.email "actions@users.noreply.github.com"
-          for f in journal/engine_registry.jsonl reports/engine.md reports/engine.json; do
+          for f in journal/engine_registry.jsonl reports/engine.md reports/engine.json reports/engine_history.jsonl; do
             if test -f "$f"; then git add "$f"; fi
           done
           git diff --cached --quiet || (git commit -m "engine: Lauf $(date -u +%F)" && ok=0; for i in 1 2 3 4 5 6 7 8; do git pull --rebase && git push && { ok=1; break; }; sleep $((RANDOM % 30 + 10)); done; [ $ok = 1 ])

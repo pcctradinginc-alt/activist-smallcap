@@ -2,16 +2,26 @@
 
 Kreislauf je Lauf:
 1. Merkmale aller Insiderkäufe (Bausteine der Entdeckungsstudie: purchases -> context -> attach).
-2. Vorwissen je Regel aus 2010–2016 (bereits verbraucht) plus allen Fällen ab ENGINE_START (Vorwärtsdaten), empirisch-bayesianisch
-   geschrumpft. Fälle mit Einstieg 2017 bis ENGINE_START werden nie ausgewertet (verbraucht bzw. für unabhängige Hypothesen
+2. Suche: Regelsprache aus Merkmalen mit Schwellen (31 Bausteine). Grundraum = Einzelbausteine und Paare; dazu verfeinert die
+   Engine ihre derzeit besten Regeln um einen weiteren Baustein (Strahlsuche). Der Suchraum wächst also mit dem Gelernten.
+3. Vorwissen je Regel aus 2010–2016 (bereits verbraucht) plus allen Fällen ab ENGINE_START, empirisch-bayesianisch geschrumpft
+   und mit dem Kalibrierfaktor κ korrigiert. Fälle mit Einstieg 2017 bis ENGINE_START werden nie ausgewertet (verbraucht bzw.
    reserviert); diese Jahre liefern nur Merkmale der Vergangenheit (z. B. Kaufpause) für spätere Fälle.
-3. Register: die besten noch nicht registrierten Regeln werden mit Datum und Prüfsumme eingetragen, BEVOR ein Fall für sie zählt.
-4. Prüfung: je Regel zählen nur Käufe, die nach ihrem Registrierungstag gemeldet wurden. e-Prozess (Wettvermögen) je Regel,
-   e-BH über alle 131 möglichen Regeln (feste Zahl, konservativ); zusätzlich Block-Bootstrap. Beides muss halten -> 'bestätigt'.
-5. Lernen: Vorwärtsergebnisse fließen in das Vorwissen; schwache Regeln werden verworfen, frei gewordene Plätze neu besetzt.
+4. Register: die besten noch nicht registrierten Regeln werden mit Datum, Prüfsumme und eigener e-Schwelle eingetragen, BEVOR
+   ein Fall für sie zählt. Online-Testen: Regel Nr. j bekommt den Fehleranteil α·γ_j mit Σγ_j <= 1 (γ_j = 1/(j(j+1))); damit
+   ist die Wahrscheinlichkeit irgendeiner falschen Bestätigung über unbegrenzt viele Regeln höchstens α (exakt bei
+   unabhängigen Fällen, bei Korrelation näherungsweise über die Dämpfung in 5.).
+   Die besten Ideen
+   bekommen das größte Budget – eine bessere Rangfolge zahlt sich direkt aus.
+5. Prüfung: je Regel nur Käufe nach ihrem Registrierungstag. e-Prozess (Wettvermögen) je Fall, gedämpft mit dem
+   Designeffekt D (Block-Bootstrap-Varianz des Mittels / naive Varianz, >= 1): maßgeblich ist e^(1/D). Gleichzeitige Fälle
+   teilen Marktschocks; ohne Dämpfung wäre die Fehlerrate dann bis zu viermal zu hoch (Simulation in docs/ENGINE.md), mit
+   Dämpfung lag sie in allen geprüften Szenarien unter dem Nennwert. Dazu Block-Bootstrap p < α.
+6. Selbstkalibrierung: κ = wie stark sich das Vorwissen registrierter Regeln vorwärts bewahrheitet (0 … 1). Überschätzt die
+   Engine sich, sinkt κ und sie registriert vorsichtiger; bei κ = 0 hört sie auf, Budget zu verbrauchen.
 Kein Handel, keine Freigabe: bestätigte Regeln sind Vorschläge an den Eigentümer (PROTOCOL.md, Vorwärtstest)."""
 from __future__ import annotations
-import hashlib, json, sys
+import hashlib, json, re, sys
 from datetime import date
 from itertools import combinations
 from pathlib import Path
@@ -21,54 +31,92 @@ from ..common import JOURNAL, REPORTS, atomic_write_text, params
 from .panel import H, Panel
 from .study import attach, boot, context, dedupe, purchases
 
-VERSION = 1
+VERSION = 2
 ENGINE_START = "2026-12-22"                     # Fälle ab hier sind Vorwärtsdaten (nach Festlegung dieses Moduls)
 PRIOR = ("2010-01-01", "2016-12-31")             # einzig zulässige Historie für das Vorwissen
 REGISTRY = JOURNAL / "engine_registry.jsonl"
 ALPHA, MAX_ACTIVE, MAX_NEW, MIN_PRIOR_N, MIN_CONFIRM_N, FUTILE_N = 0.05, 10, 3, 100, 50, 100
+BEAM, MAX_LEN, MIN_CAL_N, MIN_CAL_RULES, MAX_AGE_DAYS = 10, 3, 30, 3, 1826   # aktive Regel läuft höchstens 5 Jahre
 LAMBDA_MAX = 0.5
 SCALE = 4.5          # |Nettoüberrendite| <= 4,1 (Rendite gekappt bei +300 %, Vergleich zwischen −100 % und +300 %) -> x/SCALE in [−1, 1]
 
-PREDICATES = {                                   # fester Baukasten: nur Information bis zur Meldung
+BOOL = {                                         # Bausteine ohne Schwelle; nur Information bis zur Meldung
     "insider": ("Organmitglied", lambda o: o.insider),
-    "cluster2": ("≥2 Insider in 30 Tagen", lambda o: o.n30 >= 2),
-    "cluster3": ("≥3 Insider in 30 Tagen", lambda o: o.n30 >= 3),
-    "big": ("Kauf ≥100.000 $", lambda o: o.val >= 1e5),
-    "mid": ("Kauf ≥25.000 $", lambda o: o.val >= 25e3),
     "cfo": ("Finanzvorstand", lambda o: o.cfo),
     "ceo": ("Vorstandschef", lambda o: o.ceo),
     "ten": ("10-%-Aktionär ohne Organfunktion", lambda o: o.ten & ~o.insider),
     "rare": ("erster Insiderkauf seit 730 Tagen", lambda o: ~(o.gap < 730) & ((o.filed - o["first"]).dt.days >= 730)),
-    "drop30": ("Kurs −30 % in 126 Tagen", lambda o: o.mom126 <= -0.30),
     "momup": ("Kurs gestiegen in 126 Tagen", lambda o: o.mom126 > 0),
     "d13": ("13D binnen 90 Tagen", lambda o: o.d13.astype(bool)),
-    "stake25": ("Bestand +25 %", lambda o: o.dpct >= 0.25),
-    "ftd": ("Lieferausfälle ≥0,3 %", lambda o: o.ftd >= 0.003),
-    "micro": ("Marktwert < 300 Mio. $", lambda o: o.cap < 300e6),
-    "small": ("Marktwert ≥ 300 Mio. $", lambda o: o.cap >= 300e6),
 }
-EXCLUSIVE = {frozenset(("micro", "small")), frozenset(("drop30", "momup")), frozenset(("cluster2", "cluster3")),
-             frozenset(("big", "mid")), frozenset(("insider", "ten"))}
+NUM = {                                          # Familie: (Spalte, [(Operator, Schwellen)], Beschreibung)
+    "n30": (lambda o: o.n30, [(">=", (2, 3, 4, 5))], lambda op, v: f"≥{v:g} Insider in 30 Tagen"),
+    "valk": (lambda o: o.val / 1e3, [(">=", (25, 50, 100, 250, 500))], lambda op, v: f"Kauf ≥{v * 1e3:,.0f} $".replace(",", ".")),
+    "mom": (lambda o: o.mom126, [("<=", (-0.2, -0.3, -0.5))], lambda op, v: f"Kurs {v:+.0%} oder schlechter in 126 Tagen"),
+    "dpct": (lambda o: o.dpct, [(">=", (0.1, 0.25, 0.5, 1))], lambda op, v: f"Bestand +{v:.0%} oder mehr"),
+    "capM": (lambda o: o.cap / 1e6, [("<", (150, 300, 600)), (">=", (300, 600))],
+             lambda op, v: f"Marktwert {'<' if op == '<' else '≥'} {v:g} Mio. $"),
+    "ftd": (lambda o: o.ftd, [(">=", (0.001, 0.003, 0.01))], lambda op, v: f"Lieferausfälle ≥{v:.1%}"),
+}
+CONFLICT = {frozenset(("momup", "mom")), frozenset(("insider", "ten"))}
+_TOK = re.compile(r"^([A-Za-z0-9]+?)(>=|<=|<)(-?[0-9.]+)$")
+TOKENS = list(BOOL) + [f"{f}{op}{v:g}" for f, (_, grid, _) in NUM.items() for op, vs in grid for v in vs]
+_ORDER = {t: i for i, t in enumerate(TOKENS)}
 
 
-def rules() -> list[tuple[str, ...]]:
-    """Alle Einzelmerkmale und Paare (ohne Widersprüche/Teilmengen-Paare): endlicher, vorab bekannter Suchraum."""
-    k = list(PREDICATES)
-    return [(a,) for a in k] + [(a, b) for a, b in combinations(k, 2) if frozenset((a, b)) not in EXCLUSIVE]
+def _parse(tok: str):
+    if tok in BOOL:
+        return tok, BOOL[tok]
+    m = _TOK.match(tok)
+    if not m or m.group(1) not in NUM:
+        raise ValueError(f"unbekannter Baustein: {tok}")
+    f, op, v = m.group(1), m.group(2), float(m.group(3))
+    col, _, desc = NUM[f]
+    test = {">=": lambda s: s >= v, "<=": lambda s: s <= v, "<": lambda s: s < v}[op]
+    return f, (desc(op, v), lambda o: test(col(o)))
 
 
-def rule_id(rule: tuple[str, ...]) -> str:
+def family(tok: str) -> str:
+    return _parse(tok)[0]
+
+
+def valid(rule) -> bool:
+    fams = [family(t) for t in rule]
+    return len(rule) <= MAX_LEN and len(set(fams)) == len(fams) and not any(
+        frozenset(p) in CONFLICT for p in combinations(fams, 2))
+
+
+def canon(rule) -> tuple[str, ...]:
+    return tuple(sorted(set(rule), key=_ORDER.get))
+
+
+def base_rules() -> list[tuple[str, ...]]:
+    """Grundraum: alle Einzelbausteine und gültigen Paare (vorab bekannt)."""
+    return [(t,) for t in TOKENS] + [p for p in combinations(TOKENS, 2) if valid(p)]
+
+
+def expand(top: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+    """Strahlsuche: jede der besten Regeln um einen weiteren gültigen Baustein verfeinern."""
+    out = {canon(r + (t,)) for r in top if len(r) < MAX_LEN for t in TOKENS if t not in r}
+    return sorted((r for r in out if valid(r)), key=lambda r: [_ORDER[t] for t in r])
+
+
+def rule_id(rule) -> str:
     return "+".join(rule)
 
 
+def split(rid: str) -> tuple[str, ...]:
+    return tuple(rid.split("+"))
+
+
 def describe(rule) -> str:
-    return " und ".join(PREDICATES[p][0] for p in rule)
+    return " und ".join(_parse(t)[1][0] for t in rule)
 
 
 def select(o: pd.DataFrame, rule, h: int = H) -> pd.DataFrame:
     m = np.ones(len(o), bool)
-    for p in rule:
-        m &= PREDICATES[p][1](o).fillna(False).to_numpy(dtype=bool)
+    for t in rule:
+        m &= _parse(t)[1][1](o).fillna(False).to_numpy(dtype=bool)
     return dedupe(o[m].sort_values("t"), h)
 
 
@@ -92,29 +140,40 @@ def break_even(d: pd.DataFrame) -> float | None:
     if d.empty:
         return None
     c = params()["costs"]
-    room = d.ex.mean() / 2 - c["fx_and_fees"] - np.where(d.cap < 300e6, c["default_half_spread"],
-                                                                         c["min_half_spread"]).mean()
+    room = d.ex.mean() / 2 - c["fx_and_fees"] - np.where(d.cap < 300e6, c["default_half_spread"], c["min_half_spread"]).mean()
     return float(c["fixed_fee_eur_per_order"] / room) if room > 0 else None
 
 
-def evidence(o: pd.DataFrame, rs: list) -> pd.DataFrame:
-    """Vorwissen je Regel: Historie 2010–2016 + Vorwärtsdaten ab ENGINE_START, empirisch-bayesianisch geschrumpft."""
+def _usable(o: pd.DataFrame) -> pd.DataFrame:
     a, b = map(pd.Timestamp, PRIOR)
-    use = o[((o.entry >= a) & (o.entry <= b)) | (o.filed >= pd.Timestamp(ENGINE_START))]
-    rows = []
+    return o[((o.entry >= a) & (o.entry <= b)) | (o.filed >= pd.Timestamp(ENGINE_START))]
+
+
+def evidence(o: pd.DataFrame, rs: list, kappa: float = 1.0, pool: set | None = None) -> pd.DataFrame:
+    """Vorwissen je Regel: Historie 2010–2016 + Vorwärtsdaten ab ENGINE_START, empirisch-bayesianisch geschrumpft (post_raw),
+    × κ (post). Schrumpfungsziel und -stärke nur aus dem festen Grundraum (pool), nicht aus den Verfeinerungen der Sieger."""
+    use, rows = _usable(o), []
     for r in rs:
         d = select(use, r)
         x = net(d).to_numpy()
         rows.append((rule_id(r), len(x), d[d.ex.notna()].ex.mean() if len(x) else np.nan,
                      x.mean() if len(x) else np.nan, x.var(ddof=1) / len(x) if len(x) > 1 else np.nan, break_even(d)))
-    ev = pd.DataFrame(rows, columns=["rule", "n", "gross", "mean", "se2", "break_even_eur"]).set_index("rule")
-    ok = ev[ev.n >= MIN_PRIOR_N]
+    ev = pd.DataFrame(rows, columns=["rule", "n", "gross", "mean", "se2", "break_even_eur"]).drop_duplicates("rule").set_index("rule")
+    ok = ev[(ev.n >= MIN_PRIOR_N) & (ev.index.isin(pool) if pool is not None else True)]
     mu0 = ok["mean"].mean() if len(ok) else 0.0
     tau2 = max(0.0, ok["mean"].var() - ok.se2.mean()) if len(ok) > 2 else 0.0
     w = tau2 / (tau2 + ev.se2) if tau2 > 0 else 0.0
-    ev["post"] = mu0 + w * (ev["mean"] - mu0)       # Rangfolge, kein Nachweis (Regeln überlappen stark)
-    ev.loc[ev.n < MIN_PRIOR_N, "post"] = np.nan
-    return ev.sort_values("post", ascending=False)
+    ev["post_raw"] = mu0 + w * (ev["mean"] - mu0)          # Rangfolge, kein Nachweis (Regeln überlappen stark)
+    ev.loc[ev.n < MIN_PRIOR_N, "post_raw"] = np.nan
+    ev["post"] = kappa * ev.post_raw
+    return ev.sort_values(["post_raw", "mean"], ascending=False)      # Gleichstand (τ² = 0): eigenes Mittel entscheidet
+
+
+def search(o: pd.DataFrame, kappa: float = 1.0) -> pd.DataFrame:
+    """Grundraum bewerten, die besten BEAM Regeln verfeinern, alles gemeinsam neu schrumpfen."""
+    base = base_rules(); pool = {rule_id(r) for r in base}
+    top = [split(r) for r in evidence(o, base, pool=pool).dropna(subset=["post_raw"]).head(BEAM).index]
+    return evidence(o, base + expand(top), kappa, pool)
 
 
 def load_registry(path: Path = None) -> list[dict]:
@@ -133,8 +192,35 @@ def state(reg: list[dict]) -> dict[str, dict]:
     return out
 
 
-def seal(rule: str, day: str) -> str:
-    return hashlib.sha256(f"{rule}|{day}|v{VERSION}".encode()).hexdigest()
+def seal(rule: str, day: str, index: int = 0, e_threshold: float = 0.0, prior_post: float = 0.0, prior_raw: float | None = None,
+         kappa: float | None = None) -> str:
+    """Prüfsumme über alles, was Prüfung und Kalibrierung festlegt (Regel, Tag, Nummer, Schwelle, Vorwissen, κ, Fassung).
+    Ohne Schlüssel: erkennt versehentliche Änderungen, nicht absichtliche (dafür ist die Git-Historie da)."""
+    extra = "" if prior_raw is None else f"|{prior_raw:.6g}|{kappa:.6g}"
+    return hashlib.sha256(f"{rule}|{day}|{index}|{e_threshold:.6g}|{prior_post:.6g}{extra}|v{VERSION}".encode()).hexdigest()
+
+
+def verify(reg: list[dict]) -> None:
+    """Register darf nur angehängt werden: Prüfsummen stimmen, Registrierungstage nicht rückwärts, Nummern fortlaufend."""
+    last, j = "", 0
+    for e in reg:
+        if e["event"] != "registriert":
+            continue
+        j += 1
+        if e["index"] != j or e["registered"] < last or e["sha256"] != seal(
+                e["rule"], e["registered"], e["index"], e["e_threshold"], e["prior_post"], e.get("prior_raw"), e.get("kappa")):
+            raise ValueError(f"Register verletzt bei {e['rule']} ({e['registered']})")
+        last = e["registered"]
+
+
+def gamma(j: int) -> float:
+    """Anteil des Fehlerbudgets für die j-te registrierte Regel (j >= 1); Σ γ_j = 1."""
+    return 1.0 / (j * (j + 1))
+
+
+def threshold(j: int, alpha: float = ALPHA) -> float:
+    """e-Schwelle der j-ten Regel: Ville je Regel + Σ α·γ_j <= α -> P(irgendeine falsche Bestätigung) <= α."""
+    return 1.0 / (alpha * gamma(j))
 
 
 def e_process(x: np.ndarray, t_in: np.ndarray, t_out: np.ndarray, mu0: float, var0: float = 0.25) -> float:
@@ -153,74 +239,111 @@ def e_process(x: np.ndarray, t_in: np.ndarray, t_out: np.ndarray, mu0: float, va
     return float(w)
 
 
-def e_bh(e: dict[str, float], m: int, alpha: float = ALPHA) -> set[str]:
-    """e-BH (Wang & Ramdas): gültig bei beliebiger Abhängigkeit der e-Werte; m = Zahl aller möglichen Regeln (fest)."""
-    ks = sorted(e, key=e.get, reverse=True)
-    k = max([i + 1 for i, r in enumerate(ks) if e[r] >= m / (alpha * (i + 1))], default=0)
-    return set(ks[:k])
+def design_effect(x: np.ndarray, month: np.ndarray) -> tuple[float, float]:
+    """(D, Bootstrap-p): D = (Block-Bootstrap-Standardfehler / naiver Standardfehler)², mindestens 1; NaN bei zu wenig Daten."""
+    if len(x) < 2:
+        return np.nan, np.nan
+    p, (a, b) = boot(x, month)
+    if p != p:
+        return np.nan, np.nan
+    naive = x.var(ddof=1) / len(x)
+    return (max(1.0, ((b - a) / 3.29) ** 2 / naive) if naive > 0 else np.nan), float(p)
 
 
 def forward(o: pd.DataFrame, rule: str, registered: str) -> pd.DataFrame:
     """Nur Käufe, die NACH dem Registrierungstag gemeldet wurden."""
-    return select(o[o.filed > pd.Timestamp(registered)], tuple(rule.split("+")))
+    return select(o[o.filed > pd.Timestamp(registered)], split(rule))
+
+
+def calibrate(st: dict, res: dict) -> tuple[float, list]:
+    """κ = Steigung (durch 0) des vorwärts beobachteten Mittels auf das ungekürzte Vorwissen bei Registrierung, in [0, 1].
+    Erst ab MIN_CAL_RULES Regeln mit je >= MIN_CAL_N Vorwärtsfällen; vorher κ = 1."""
+    pairs = [(s["prior_raw"], res[r]["mean"]) for r, s in st.items()        # ungekürztes Vorwissen: keine Doppelkorrektur
+             if r in res and res[r]["n"] >= MIN_CAL_N and res[r]["mean"] is not None and s.get("prior_raw", 0) > 0]
+    if len(pairs) < MIN_CAL_RULES:
+        return 1.0, pairs
+    x, y = np.array(pairs).T
+    return float(np.clip((x * y).sum() / (x * x).sum(), 0.0, 1.0)), pairs
 
 
 def step(o: pd.DataFrame, reg: list[dict], today: str) -> tuple[list[dict], dict]:
-    """Ein Lauf: prüfen, verwerfen/bestätigen, Vorwissen aktualisieren, freie Plätze neu registrieren."""
-    st, new, rs = state(reg), [], rules()
-    ev = evidence(o, rs)
-    res = {}
+    """Ein Lauf: prüfen, bestätigen/verwerfen, selbst kalibrieren, suchen, freie Plätze registrieren."""
+    verify(reg)
+    last_reg = max((e["registered"] for e in reg if e["event"] == "registriert"), default="")
+    if today < last_reg:
+        raise ValueError(f"Lauftag {today} liegt vor der letzten Registrierung {last_reg}")
+    st, new, res = state(reg), [], {}
+    last_t = int(o.t.max()) if len(o) else 0
     for rid, s in st.items():
-        d = forward(o, rid, s["registered"]); d = d[d.ex.notna()]; x = net(d).to_numpy()
+        d = forward(o, rid, s["registered"])
+        missing = int((d.ex.isna() & (d.t + H + 15 < last_t)).sum())    # ausgereift, aber ohne Rendite (sichtbar machen)
+        d = d[d.ex.notna()]; x = net(d).to_numpy()
         mo = (d.entry.dt.year * 12 + d.entry.dt.month).to_numpy()
-        p = boot(x, mo)[0] if len(x) >= MIN_CONFIRM_N else np.nan
+        D, p = design_effect(x, mo) if len(x) >= MIN_CONFIRM_N else (np.nan, np.nan)
         e = e_process(x, d.t.to_numpy(), d.t.to_numpy() + H, s["prior_post"])
-        res[rid] = {"n": len(x), "mean": float(x.mean()) if len(x) else None, "e": e,
-                    "p_boot": None if p != p else float(p), "status": s["status"]}
-    active = [r for r, s in st.items() if s["status"] == "aktiv"]
-    m_tests = len(rs)
-    rej = e_bh({r: res[r]["e"] for r in active}, m_tests)
-    for r in active:
+        res[rid] = {"n": len(x), "mean": float(x.mean()) if len(x) else None, "e_raw": e,
+                    "deff": None if D != D else float(D), "e": e ** (1 / D) if D == D else 1.0, "missing": missing,
+                    "p_boot": None if p != p else float(p), "status": s["status"], "threshold": s["e_threshold"]}
+    for r, s in st.items():
         v = res[r]
-        if r in rej and v["n"] >= MIN_CONFIRM_N and v["mean"] > 0 and v["p_boot"] is not None \
-                and v["p_boot"] < ALPHA:                 # Robustheit; die Mehrfachtest-Kontrolle leistet e-BH
+        if s["status"] != "aktiv":
+            continue
+        if v["e"] >= s["e_threshold"] and v["n"] >= MIN_CONFIRM_N and v["mean"] > 0 and v["p_boot"] is not None \
+                and v["p_boot"] < ALPHA:                     # Robustheit; die Fehlerkontrolle leistet die e-Schwelle
             new.append({"event": "bestätigt", "rule": r, "date": today, "n": v["n"], "e": v["e"], "p_boot": v["p_boot"]})
         elif v["n"] >= FUTILE_N and v["mean"] <= 0:
             new.append({"event": "verworfen", "rule": r, "date": today, "n": v["n"], "mean": v["mean"]})
+        elif (date.fromisoformat(today) - date.fromisoformat(s["registered"])).days > MAX_AGE_DAYS:
+            new.append({"event": "abgelaufen", "rule": r, "date": today, "n": v["n"], "e": v["e"]})   # Platz nicht ewig belegen
     for e in new:
         res[e["rule"]]["status"] = e["event"]
-    free = MAX_ACTIVE - sum(1 for r in active if res[r]["status"] == "aktiv")
+    kappa, pairs = calibrate(st, res)
+    ev = search(o, kappa)
+    active = sum(1 for v in res.values() if v["status"] == "aktiv")
     month = sum(1 for e in reg if e["event"] == "registriert" and e["registered"][:7] == today[:7])
     cand = [(r, row) for r, row in ev.iterrows() if r not in st and row.post == row.post and row.post > 0 and row["mean"] > 0]
-    for r, row in cand[:max(0, min(free, MAX_NEW - month))]:                # höchstens MAX_NEW je Kalendermonat
-        new.append({"event": "registriert", "rule": r, "registered": today, "prior_n": int(row.n),
-                    "prior_post": float(row.post), "sha256": seal(r, today), "version": VERSION})
+    j = len(st)
+    for r, row in cand[:max(0, min(MAX_ACTIVE - active, MAX_NEW - month))]:   # höchstens MAX_NEW je Kalendermonat
+        j += 1
+        post, thr = float(row.post), threshold(j)
+        new.append({"event": "registriert", "rule": r, "registered": today, "index": j, "e_threshold": thr,
+                    "prior_n": int(row.n), "prior_raw": float(row.post_raw), "prior_post": post, "kappa": kappa,
+                    "sha256": seal(r, today, j, thr, post, float(row.post_raw), kappa), "version": VERSION})
     top = ev.head(15).reset_index().astype(object)
-    return new, {"results": res, "evidence": top.where(top.notna(), None).to_dict("records"), "m": m_tests}
+    return new, {"results": res, "evidence": top.where(top.notna(), None).to_dict("records"), "kappa": kappa,
+                 "calibration_pairs": len(pairs), "searched": len(ev), "registered_total": j}
 
 
 def report(reg: list[dict], out: dict, today: str, info: dict) -> str:
     st = state(reg)
+    fmt = lambda v, f: "–" if v is None or v != v else format(v, f)
     L = [f"# Lern-Engine (Stand {today})", "",
          "Nur vorwärts gültig: Für jede Regel zählen ausschließlich Insiderkäufe, die nach ihrer Registrierung gemeldet wurden.",
-         f"Bestätigung: e-BH (α = {ALPHA}) über alle {out['m']} möglichen Regeln **und** Block-Bootstrap (p < {ALPHA}); "
-         "kein Handel, keine Freigabe – Vorschlag an den Eigentümer.", "",
-         f"Daten: Käufe im Universum {info.get('käufe')}, Kurse bis {info.get('bis')}, Meldungen bis {info.get('form4_bis')}.", "",
-         "| Regel | Status | registriert | Vorwissen netto | n vorwärts | Ø netto vorwärts | e-Wert | Bootstrap-p |",
-         "|---|---|---|---|---|---|---|---|"]
-    fmt = lambda v, f: "–" if v is None or v != v else format(v, f)
-    for r, s in sorted(st.items(), key=lambda kv: kv[1]["registered"]):
+         f"Online-Testen: Regel Nr. j braucht einen e-Wert ≥ 1/(α·γ_j), α = {ALPHA}, γ_j = 1/(j(j+1)) – falsche Bestätigung "
+         f"insgesamt höchstens {ALPHA:.0%}, auch bei unbegrenzt vielen Regeln (exakt bei unabhängigen Fällen); der e-Wert wird mit "
+         f"dem Designeffekt D gedämpft (e^(1/D)), weil gleichzeitige Fälle Marktschocks teilen; dazu Block-Bootstrap (p < {ALPHA}).",
+         "Kein Handel, keine Freigabe – eine bestätigte Regel ist ein Vorschlag an den Eigentümer.", "",
+         f"Daten: Käufe im Universum {info.get('käufe')}, Kurse bis {info.get('bis')}, Meldungen bis {info.get('form4_bis')}.",
+         f"Suche: {out['searched']} Regeln bewertet (Grundraum + Verfeinerung der besten {BEAM}); "
+         f"Selbstkalibrierung κ = {out['kappa']:.2f} "
+         f"({'aus ' + str(out['calibration_pairs']) + ' Regeln' if out['calibration_pairs'] >= MIN_CAL_RULES else 'noch keine Vorwärtsdaten, Startwert'}).",
+         "", "| Nr. | Regel | Status | registriert | Vorwissen netto | n vorwärts | ohne Rendite | Ø netto vorwärts | D | e-Wert gedämpft | e-Schwelle | Bootstrap-p |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r, s in sorted(st.items(), key=lambda kv: kv[1]["index"]):
         v = out["results"].get(r, {"n": 0, "mean": None, "e": 1.0, "p_boot": None, "status": s["status"]})
-        L.append(f"| {describe(r.split('+'))} | {v['status']} | {s['registered']} | {fmt(s['prior_post'], '+.1%')} | {v['n']} | "
-                 f"{fmt(v['mean'], '+.1%')} | {fmt(v['e'], '.2f')} | {fmt(v['p_boot'], '.3f')} |")
+        L.append(f"| {s['index']} | {describe(split(r))} | {v['status']} | {s['registered']} | {fmt(s['prior_post'], '+.1%')} | "
+                 f"{v['n']} | {v.get('missing', 0)} | {fmt(v['mean'], '+.1%')} | {fmt(v.get('deff'), '.1f')} | {fmt(v['e'], '.2f')} | {s['e_threshold']:,.0f} | {fmt(v['p_boot'], '.3f')} |")
+    if not st:
+        L.append("| – | keine Regel registriert: keine hat nach Kosten ein positives erwartetes Ergebnis | | | | | | | | | | |")
     L += ["", "## Rangfolge des Vorwissens (beste 15)", "",
-          "| Regel | n | Ø brutto | Ø netto | geschrumpft | lohnt ab Position |", "|---|---|---|---|---|---|"]
+          "| Regel | n | Ø brutto | Ø netto | geschrumpft × κ | lohnt ab Position |", "|---|---|---|---|---|---|"]
     for e in out["evidence"]:
         be = e.get("break_even_eur")
-        L.append(f"| {describe(e['rule'].split('+'))} | {e['n']} | {fmt(e.get('gross'), '+.1%')} | {fmt(e['mean'], '+.1%')} | "
+        L.append(f"| {describe(split(e['rule']))} | {e['n']} | {fmt(e.get('gross'), '+.1%')} | {fmt(e['mean'], '+.1%')} | "
                  f"{fmt(e['post'], '+.1%')} | {'nie' if be is None or be != be else f'{be:,.0f} €'.replace(',', '.')} |")
     L += ["", "Grenzen: Überlappende Haltedauern verschiedener Fälle sind nicht unabhängig; deshalb zusätzlich Bootstrap über",
-          "Einstiegsmonate. Das Vorwissen ist eine Rangfolge der besten von 131 Regeln, also durch Auswahl geschönt, kein Nachweis.",
+          "Einstiegsmonate. Das Vorwissen ist eine Rangfolge der besten Regeln eines großen Suchraums, also durch Auswahl geschönt;",
+          "genau das misst und korrigiert κ, sobald Vorwärtsdaten vorliegen.",
           f"Kosten aus config/params.yaml: Position {params()['order']['position_eur']:.0f} €, hin und zurück "
           f"{costs(pd.DataFrame({'cap': [1e8]})).iloc[0]:.1%} unter 300 Mio. $, sonst {costs(pd.DataFrame({'cap': [1e9]})).iloc[0]:.1%}."]
     return "\n".join(L) + "\n"
@@ -232,6 +355,8 @@ def main(data: str = "data/discovery", today: str | None = None):
     f4, f13 = rd("form4"), rd("f13d"); P = Panel(rd("ftd"), f4, rd("shares")).benchmark()
     o = attach(context(purchases(f4), f13), P); o = o[(o.px / o.px0).between(0.5, 2)]
     reg = load_registry()
+    if today != date.today().isoformat() and data == "data/discovery":
+        raise SystemExit("Nur der heutige Tag ist erlaubt (kein Rück- oder Vordatieren): Registrierungen gelten ab dem tatsächlichen Lauftag.")
     new, out = step(o, reg, today)
     reg += new
     if new:
@@ -240,6 +365,11 @@ def main(data: str = "data/discovery", today: str | None = None):
             for e in new:
                 f.write(json.dumps(e, ensure_ascii=False) + "\n")
     info = {"käufe": len(o), "bis": str(P.days[-1])[:10], "form4_bis": str(f4.filed.max())[:10]}
+    hist = REPORTS / "engine_history.jsonl"                             # Lernkurve: κ und Suchumfang je Lauf
+    with open(hist, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"date": today, "kappa": out["kappa"], "calibration_pairs": out["calibration_pairs"],
+                            "searched": out["searched"], "registered_total": out["registered_total"],
+                            "best_post": out["evidence"][0]["post"] if out["evidence"] else None}) + "\n")
     md = report(reg, out, today, info)
     atomic_write_text(REPORTS / "engine.md", md)
     atomic_write_text(REPORTS / "engine.json", json.dumps({"date": today, "info": info, **out}, ensure_ascii=False,
