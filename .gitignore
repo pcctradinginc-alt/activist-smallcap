@@ -6,3 +6,4 @@ data/cache/
 .env
 data/prices/*.csv
 .preview/
+data/discovery/
