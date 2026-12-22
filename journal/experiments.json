@@ -1,0 +1,229 @@
+{
+ "start": "2026-12-20",
+ "last": "2026-12-22",
+ "signals": {
+  "EDGAR:0001346824-26-000315": {
+   "event_id": "EDGAR:0001346824-26-000315",
+   "campaign_key": "1346824-1680581",
+   "published": "2026-12-21T16:51:52-05:00",
+   "form": "SCHEDULE 13D",
+   "signal_class": "A",
+   "event_type": "initial_13d",
+   "filer_id": "0001346824",
+   "filer_name": "RA CAPITAL MANAGEMENT, L.P.",
+   "issuer_id": "0001680581",
+   "issuer_name": "Fulcrum Slate Medicines, Inc.",
+   "url": "https://www.sec.gov/Archives/edgar/data/1680581/0001346824-26-000315.txt",
+   "region": "US",
+   "activist": "RA CAPITAL MANAGEMENT, L.P.",
+   "identity_status": "pending_original_review",
+   "identity_issues": "",
+   "identity_verified": false,
+   "sector": "Healthcare",
+   "price_source": "yahoo",
+   "ticker": "FULC",
+   "price_check": null,
+   "price_check_note": "Zweitprüfung zurückgestellt",
+   "price": null,
+   "adv": null,
+   "runup_20d": null,
+   "half_spread": null,
+   "mcap": null,
+   "status": "außerhalb Universum: zu wenig Kurshistorie",
+   "eligible": false,
+   "first_seen": "2026-12-22",
+   "observed": "2026-12-22",
+   "decisions": {}
+  }
+ },
+ "updates": {},
+ "books": {
+  "base": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "quality": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "sale": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "board": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "capital_return": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "increase": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "delay5": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "delay10": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "delay20": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "reversal": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  },
+  "multiple": {
+   "cash": 20000,
+   "start_value": 20000,
+   "peak_value": 20000,
+   "positions": {},
+   "orders": {},
+   "closed": [],
+   "ledger": [],
+   "history": [
+    {
+     "date": "2026-12-22",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    }
+   ]
+  }
+ }
+}
