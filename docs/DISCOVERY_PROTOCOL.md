@@ -77,3 +77,20 @@ Ende wird nicht gutgeschrieben. **Kosten** 2 × 11 $ je Position, 2 × 0,25 %, h
 **Stufen.** Entdeckung 2010–2018: Nettovorsprung > 0, Holm-p < 0,05 über T1 und T2. Bestätigung ab 2019: nur Überlebende, einmal,
 p < 0,025 (zweiter Bestätigungsversuch dieser Studie). Bootstrap über Monate wie oben. Textauswertung wird nur anhand der
 Dokumente geprüft und korrigiert, nie anhand der Renditen.
+
+## Ergebnis Fassung 3 (Odd-Lot, Entdeckung 2010–2018)
+- Vor der Renditeberechnung: Endpreis-Erkennung berichtigt (las teils den Höchstpreis der Spanne); 14 Belegstellen geprüft.
+- T1: n = 101, brutto +1,7 %, netto −3,2 % (90 %: −4,5 % bis −2,0 %). T2: n = 14, netto −0,3 %, zu wenige Fälle.
+  → **beide nicht bestanden**; Bestätigungszeitraum ab 2019 nicht berechnet.
+
+## Gesamtstand 2026-12-22
+Kein Nachweis. Nicht berechnet und für künftige, andere Hypothesen verfügbar: Insiderkäufe ab 2021, Odd-Lot-Angebote ab 2019.
+Je weiterem Bestätigungsversuch ist die p-Grenze zu verschärfen.
+
+**Vorwärtstest von K1 lohnt nicht.** Mit Streuung und Vorsprung aus der Validierung (Näherung, 80 % Power, 1.000 € je Position):
+
+| Gebühr je Order | Netto je Fall | nötige Fälle | Jahre bei ~111 Fällen/Jahr |
+|---|---:|---:|---:|
+| 10 € | +2.1 % | 6.169 | 55 |
+| 5 € | +3.1 % | 2.801 | 25 |
+| 1 € | +3.9 % | 1.761 | 16 |
