@@ -1,0 +1,24 @@
+name: discovery-data
+# Lädt kostenlose SEC-Massendaten für die Entdeckungsstudie (nur lesen, kein Journal, keine Mails)
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/discovery]
+    paths: [src/activist/discovery/fetch.py, .github/workflows/discovery_data.yml]
+permissions: {contents: read}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt pyarrow
+      - run: python -m activist.discovery.fetch
+        env:
+          PYTHONPATH: src
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: discovery-data, path: data/discovery, retention-days: 30}
