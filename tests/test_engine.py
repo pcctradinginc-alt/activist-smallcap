@@ -457,3 +457,15 @@ def test_seal_covers_calibration_inputs():
         engine.verify([dict(e, prior_raw=0.08)])
     with pytest.raises(ValueError):
         engine.verify([dict(e, kappa=1.0)])
+
+
+def test_kappa_zero_keeps_learning_from_forward_data():
+    """κ = 0 entwertet nur die Historie: eine Regel mit guten Vorwärtsfällen behält positives Vorwissen (Engine verstummt nicht)."""
+    from activist.discovery import engine_sim as S
+    o, _ = S.universe(seed=3, n_prior=6000, n_fwd=12000)
+    ev = engine.evidence(o, [S.PLANTED, S.FAKES[0]], kappa=0.0)
+    good, fake = engine.rule_id(S.PLANTED), engine.rule_id(engine.canon(S.FAKES[0]))
+    assert ev.loc[good, "post"] > 0 and ev.loc[good, "n_fwd"] > 0
+    assert ev.loc[fake, "post"] < 0                       # Scheinregel: Historie zählt nicht mehr, vorwärts negativ
+    ev1 = engine.evidence(o, [S.FAKES[0]], kappa=1.0)
+    assert ev1.loc[fake, "post"] > ev.loc[fake, "post"]   # mit vollem Vertrauen in die Historie sähe sie besser aus

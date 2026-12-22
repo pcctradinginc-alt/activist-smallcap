@@ -150,29 +150,40 @@ def _usable(o: pd.DataFrame) -> pd.DataFrame:
 
 
 def evidence(o: pd.DataFrame, rs: list, kappa: float = 1.0, pool: set | None = None) -> pd.DataFrame:
-    """Vorwissen je Regel: Historie 2010–2016 + Vorwärtsdaten ab ENGINE_START, empirisch-bayesianisch geschrumpft (post_raw),
-    × κ (post). Schrumpfungsziel und -stärke nur aus dem festen Grundraum (pool), nicht aus den Verfeinerungen der Sieger."""
-    use, rows = _usable(o), []
+    """Vorwissen je Regel aus zwei Quellen:
+    - Historie 2010–2016: Mittel empirisch-bayesianisch geschrumpft (post_raw; Ziel und Stärke nur aus dem Grundraum `pool`,
+      nicht aus Verfeinerungen der Sieger). Ihr traut die Engine nur zum Anteil κ (Übertragbarkeit, selbst gelernt).
+    - Vorwärtsfälle ab ENGINE_START: frisch, ohne Abschlag.
+    post = (n_hist·κ·post_raw + n_vorwärts·Mittel_vorwärts) / (n_hist + n_vorwärts). Bei κ = 0 zählen nur noch Vorwärtsdaten –
+    die Engine verstummt nicht, sondern lernt aus der Gegenwart weiter. gross/mean/break_even über beide Quellen (Bericht)."""
+    a, b = map(pd.Timestamp, PRIOR)
+    hist_m, rows = (o.entry >= a) & (o.entry <= b), []
+    use, fwd_m = o[hist_m | (o.filed >= pd.Timestamp(ENGINE_START))], o.filed >= pd.Timestamp(ENGINE_START)
     for r in rs:
-        d = select(use, r)
-        x = net(d).to_numpy()
-        rows.append((rule_id(r), len(x), d[d.ex.notna()].ex.mean() if len(x) else np.nan,
-                     x.mean() if len(x) else np.nan, x.var(ddof=1) / len(x) if len(x) > 1 else np.nan, break_even(d)))
-    ev = pd.DataFrame(rows, columns=["rule", "n", "gross", "mean", "se2", "break_even_eur"]).drop_duplicates("rule").set_index("rule")
-    ok = ev[(ev.n >= MIN_PRIOR_N) & (ev.index.isin(pool) if pool is not None else True)]
-    mu0 = ok["mean"].mean() if len(ok) else 0.0
-    tau2 = max(0.0, ok["mean"].var() - ok.se2.mean()) if len(ok) > 2 else 0.0
+        d = select(use, r); d = d[d.ex.notna()]; x = net(d)
+        xh, xf = x[hist_m.reindex(d.index).to_numpy()].to_numpy(), x[fwd_m.reindex(d.index).to_numpy()].to_numpy()
+        rows.append((rule_id(r), len(x), d.ex.mean() if len(x) else np.nan, x.mean() if len(x) else np.nan,
+                     len(xh), xh.mean() if len(xh) else np.nan, xh.var(ddof=1) / len(xh) if len(xh) > 1 else np.nan,
+                     len(xf), xf.mean() if len(xf) else np.nan, break_even(d)))
+    ev = pd.DataFrame(rows, columns=["rule", "n", "gross", "mean", "n_hist", "mean_hist", "se2", "n_fwd", "mean_fwd",
+                                     "break_even_eur"]).drop_duplicates("rule").set_index("rule")
+    ok = ev[(ev.n_hist >= MIN_PRIOR_N) & (ev.index.isin(pool) if pool is not None else True)]
+    mu0 = ok.mean_hist.mean() if len(ok) else 0.0
+    tau2 = max(0.0, ok.mean_hist.var() - ok.se2.mean()) if len(ok) > 2 else 0.0
     w = tau2 / (tau2 + ev.se2) if tau2 > 0 else 0.0
-    ev["post_raw"] = mu0 + w * (ev["mean"] - mu0)          # Rangfolge, kein Nachweis (Regeln überlappen stark)
-    ev.loc[ev.n < MIN_PRIOR_N, "post_raw"] = np.nan
-    ev["post"] = kappa * ev.post_raw
-    return ev.sort_values(["post_raw", "mean"], ascending=False)      # Gleichstand (τ² = 0): eigenes Mittel entscheidet
+    ev["post_raw"] = mu0 + w * (ev.mean_hist - mu0)       # Rangfolge, kein Nachweis (Regeln überlappen stark)
+    ev.loc[ev.n_hist < MIN_PRIOR_N, "post_raw"] = np.nan
+    nh = ev.n_hist.where(ev.post_raw.notna(), 0)
+    num = nh * kappa * ev.post_raw.fillna(0) + ev.n_fwd * ev.mean_fwd.fillna(0)
+    ev["post"] = (num / (nh + ev.n_fwd)).where(ev.n >= MIN_PRIOR_N)
+    ev["score"] = ev.post.where(ev.post <= 0, ev.post * np.sqrt(ev.n))   # erwartete Evidenz ~ Vorteil·√n (nur bei Vorteil > 0)
+    return ev.sort_values(["score", "mean"], ascending=False)         # enge Zufallstreffer verlieren gegen breite Effekte
 
 
 def search(o: pd.DataFrame, kappa: float = 1.0) -> pd.DataFrame:
-    """Grundraum bewerten, die besten BEAM Regeln verfeinern, alles gemeinsam neu schrumpfen."""
+    """Grundraum bewerten, die besten BEAM Regeln verfeinern, alles gemeinsam neu bewerten."""
     base = base_rules(); pool = {rule_id(r) for r in base}
-    top = [split(r) for r in evidence(o, base, pool=pool).dropna(subset=["post_raw"]).head(BEAM).index]
+    top = [split(r) for r in evidence(o, base, kappa, pool).dropna(subset=["score"]).head(BEAM).index]
     return evidence(o, base + expand(top), kappa, pool)
 
 
@@ -307,8 +318,8 @@ def step(o: pd.DataFrame, reg: list[dict], today: str) -> tuple[list[dict], dict
         j += 1
         post, thr = float(row.post), threshold(j)
         new.append({"event": "registriert", "rule": r, "registered": today, "index": j, "e_threshold": thr,
-                    "prior_n": int(row.n), "prior_raw": float(row.post_raw), "prior_post": post, "kappa": kappa,
-                    "sha256": seal(r, today, j, thr, post, float(row.post_raw), kappa), "version": VERSION})
+                    "prior_n": int(row.n), "prior_raw": float(row.post_raw) if row.post_raw == row.post_raw else 0.0, "prior_post": post, "kappa": kappa,
+                    "sha256": seal(r, today, j, thr, post, float(row.post_raw) if row.post_raw == row.post_raw else 0.0, kappa), "version": VERSION})
     top = ev.head(15).reset_index().astype(object)
     return new, {"results": res, "evidence": top.where(top.notna(), None).to_dict("records"), "kappa": kappa,
                  "calibration_pairs": len(pairs), "searched": len(ev), "registered_total": j}
