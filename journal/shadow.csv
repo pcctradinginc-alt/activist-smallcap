@@ -15,3 +15,7 @@ candidate_id,event_id,ticker,region,reason,date
 20261219-e6d449,NSM:cf2072fd-c50c-4179-8113-498cbddbb4c8,,UK,gesperrt: kein geprüfter Identitätsnachweis,2026-12-19
 20261222-304a38,EDGAR:0001193125-26-503277,,US,gesperrt: kein geprüfter Identitätsnachweis,2026-12-22
 20261222-835ae7,EDGAR:0001346824-26-000315,,US,gesperrt: kein geprüfter Identitätsnachweis,2026-12-22
+20261223-6ae686,EDINET:S100ZPN6,4417,JP,gesperrt: kein geprüfter Identitätsnachweis,2026-12-23
+20261223-bbd765,EDINET:S100ZOOW,7477,JP,gesperrt: kein geprüfter Identitätsnachweis,2026-12-23
+20261223-319b66,SIX_SER:ZA01-000000000T2Y5,,DACH,gesperrt: kein geprüfter Identitätsnachweis,2026-12-23
+20261223-a3b462,SIX_SER:ZA01-000000000T3E9,,DACH,gesperrt: kein geprüfter Identitätsnachweis,2026-12-23
