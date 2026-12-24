@@ -42,3 +42,13 @@ p-Werte einseitig, Block-Bootstrap über Monate (Block 3), Holm über die geprü
 - Bekannte Vorbelastung: Aus früheren Läufen ist bekannt, dass K1 und M3 in 2017–2020 gescheitert sind. Der Lerner wurde danach
   entworfen. Endgültig zählt deshalb nur der Vorwärtstest.
 - Nach dem Lauf wird nichts nachgebessert.
+
+## Ergebnis Fassung 1 (einmaliger Lauf, Festlegung Commit d05d5b1, Zahlen in `reports/learner_study.json`)
+| | Entwicklung 2012–2016, je Monat | Validierung 2017–2020, je Monat | p | Holm-p | bestanden |
+|---|---:|---:|---:|---:|---|
+| V1 Rangkorrelation | +0,074 | +0,043 | 0,012 | 0,049 | nein (Grenze 0,0125) |
+| V2 bestes Fünftel | +0,5 % | −0,6 % | 0,88 | 1 | nein |
+| V3 schlechtestes Fünftel gemieden | +0,9 % | −0,0 % | 0,54 | 1 | nein |
+| V4 Depot nach Kosten | +0,3 % | −1,6 % | 0,99 | 1 | nein |
+
+**Fassung 1 ist nicht bestanden.** Der Verschluss ab 2021 wurde nicht geladen.
