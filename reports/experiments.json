@@ -1,6 +1,6 @@
 {
- "date": "2026-12-23",
- "last_run": "2026-12-23",
+ "date": "2026-12-24",
+ "last_run": "2026-12-24",
  "books": {
   "base": {
    "closed": 0,
@@ -201,10 +201,11 @@
    "p_holm": null
   }
  },
- "signals": 1,
+ "signals": 2,
  "eligible": 0,
  "gaps": 0,
  "reasons": {
-  "außerhalb Universum: zu wenig Kurshistorie": 1
+  "außerhalb Universum: zu wenig Kurshistorie": 1,
+  "kein Aktivist: keine Forderung": 1
  }
 }

@@ -19,3 +19,4 @@ candidate_id,event_id,ticker,region,reason,date
 20261223-bbd765,EDINET:S100ZOOW,7477,JP,gesperrt: kein geprüfter Identitätsnachweis,2026-12-23
 20261223-319b66,SIX_SER:ZA01-000000000T2Y5,,DACH,gesperrt: kein geprüfter Identitätsnachweis,2026-12-23
 20261223-a3b462,SIX_SER:ZA01-000000000T3E9,,DACH,gesperrt: kein geprüfter Identitätsnachweis,2026-12-23
+20261224-1fe13b,EDGAR:0000921895-26-003369,,US,gesperrt: kein geprüfter Identitätsnachweis,2026-12-24

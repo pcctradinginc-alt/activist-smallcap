@@ -1,6 +1,6 @@
 {
  "start": "2026-12-20",
- "last": "2026-12-23",
+ "last": "2026-12-24",
  "signals": {
   "EDGAR:0001346824-26-000315": {
    "event_id": "EDGAR:0001346824-26-000315",
@@ -30,10 +30,51 @@
    "half_spread": null,
    "mcap": null,
    "status": "außerhalb Universum: zu wenig Kurshistorie",
+   "demand": null,
+   "demand_evidence": null,
+   "stake": null,
+   "activist_cost": null,
    "eligible": false,
    "status_history": [],
    "first_seen": "2026-12-22",
-   "observed": "2026-12-23",
+   "observed": "2026-12-24",
+   "decisions": {}
+  },
+  "EDGAR:0000921895-26-003369": {
+   "event_id": "EDGAR:0000921895-26-003369",
+   "campaign_key": "1580320-1016281",
+   "published": "2026-12-22T18:05:05-05:00",
+   "form": "SCHEDULE 13D",
+   "signal_class": "A",
+   "event_type": "initial_13d",
+   "filer_id": "0001580320",
+   "filer_name": "ENGINE CAPITAL, L.P.",
+   "issuer_id": "0001016281",
+   "issuer_name": "CARRIAGE SERVICES INC",
+   "url": "https://www.sec.gov/Archives/edgar/data/1016281/0000921895-26-003369.txt",
+   "region": "US",
+   "activist": "ENGINE CAPITAL, L.P.",
+   "identity_status": "pending_original_review",
+   "identity_issues": "",
+   "identity_verified": false,
+   "sector": "Consumer Cyclical",
+   "price_source": "yahoo",
+   "ticker": "CSV",
+   "price_check": null,
+   "price_check_note": "Zweitprüfung zurückgestellt",
+   "price": 32.6199989319,
+   "adv": 6163411.433601379,
+   "runup_20d": 0.0972081882,
+   "half_spread": 0.0001895295,
+   "mcap": 517909321.4214821,
+   "status": "kein Aktivist: keine Forderung",
+   "demand": "none",
+   "demand_evidence": null,
+   "stake": 7.3,
+   "activist_cost": null,
+   "eligible": false,
+   "first_seen": "2026-12-24",
+   "observed": "2026-12-24",
    "decisions": {}
   }
  },
@@ -56,6 +97,12 @@
     },
     {
      "date": "2026-12-23",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -82,6 +129,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -102,6 +155,12 @@
     },
     {
      "date": "2026-12-23",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -128,6 +187,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -148,6 +213,12 @@
     },
     {
      "date": "2026-12-23",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -174,6 +245,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -194,6 +271,12 @@
     },
     {
      "date": "2026-12-23",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -220,6 +303,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -240,6 +329,12 @@
     },
     {
      "date": "2026-12-23",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -266,6 +361,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -286,6 +387,12 @@
     },
     {
      "date": "2026-12-23",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-24",
      "value": 20000,
      "stale": 0,
      "cash": 20000
