@@ -20,7 +20,7 @@ def synth(coef, months=60, n=300, seed=0, noise=.10, flip=None):
     R = np.stack([X @ (coef if flip is None or m < flip else -coef) + rng.normal(0, noise, n) for m in range(months)]); h = L.HT // L.STEP
     for m in range(months):
         d = pd.DataFrame(X, columns=L.COLS); d["s"], d["day"] = 300 + L.STEP * m, pd.Timestamp("2010-01-04") + pd.Timedelta(days=30 * m)
-        d["j"] = d["cik"] = np.arange(n); d["cap"], d["trad"], d["r1"] = 1e9, True, R[m]
+        d["j"] = d["cik"] = np.arange(n); d["g"], d["cap"], d["trad"], d["r1"] = np.arange(n) % 6, 1e9, True, R[m]
         d["y"] = L.rank(R[m:m + h].sum(0)) if m + h <= months else np.nan; out.append(d)
     return pd.concat(out, ignore_index=True)
 
@@ -62,9 +62,9 @@ def test_dataset_point_in_time_and_live_row():
     fu = pd.DataFrame([(c + 1, days[0] + pd.Timedelta(days=90 * q), 1e8 * (1 + c % 7), "StockholdersEquity") for c in range(360) for q in range(14)],
                       columns=["cik", "end", "val", "tag"])
     f13 = pd.DataFrame({"cik": [1], "form": ["SC 13D"], "filed": [days[400]], "acc": ["z"]})
-    full = L.dataset(Panel(ftd, f4, sh, L.STEP), fu, f4, f13)
+    full = L.dataset(Panel(ftd, f4, sh, L.STEP, forward=False), fu, f4, f13)
     cut = lambda d, c: d[d[c] <= days[k]]
-    part = L.dataset(Panel(cut(ftd, "date"), cut(f4, "filed"), sh, L.STEP), cut(fu, "end"), cut(f4, "filed"), f13, live=str(days[k + 20].date()))
+    part = L.dataset(Panel(cut(ftd, "date"), cut(f4, "filed"), sh, L.STEP, forward=False), cut(fu, "end"), cut(f4, "filed"), f13, None, live=str(days[k + 20].date()))
     a, b = (d[d.s <= k - 30].set_index(["s", "j"])[L.COLS] for d in (full, part))
     assert len(a) and np.allclose(a, b)                                                    # spätere Daten ändern frühere Merkmale nicht
     live = part[part.day == days[k + 20]]
@@ -82,3 +82,18 @@ def test_portfolio_costs_and_holding():
     D = synth(coef(), months=6, noise=0.0); D["z"] = D.groupby("s").j.transform(lambda x: -x.astype(float))
     p = L.portfolio(D); assert p.neu.tolist() == [L.K, 0, 0, 0, 0, 0]                      # gleiche Prognose -> kein Umschlag
     assert p.ex.iloc[0] == pytest.approx(-.0175) and np.allclose(p.ex.iloc[1:], 0)
+
+
+def test_sector_neutral_and_capped():
+    x, g = np.array([1., 2, 3, 100, 200, 300, np.nan]), np.array([0, 0, 0, 1, 1, 1, 1])
+    r = L.rank(x, g); assert np.allclose(r[:3], r[3:6]) and r[6] == 0                       # Niveauunterschied der Branchen verschwindet
+    D = synth(coef(), months=2); D["z"] = -(D.g + D.j / 1e4)                                # Prognose will nur Branche 0
+    assert L.portfolio(D).neu.iloc[0] == L.K
+    D["r1"] = np.where(D.g == 0, 1.0, 0.0); q = L.portfolio(D, cost=lambda d: d.cap * 0)
+    assert q.r.iloc[0] == pytest.approx(L.MAX_SECTOR / L.K)                                 # höchstens ein Viertel in einer Branche
+
+
+def test_sector_point_in_time():
+    s = pd.DataFrame({"cik": [1, 1], "filed": pd.to_datetime(["2012-05-01", "2015-05-01"]), "sic": [6022, 2834]})
+    at = lambda d: L.sectors(s, np.array([1, 2]), pd.Timestamp(d)).tolist()
+    assert at("2011-01-01") == [0, 11] and at("2014-01-01") == [0, 11] and at("2016-01-01") == [3, 11]

@@ -1,5 +1,6 @@
 name: engine
-# Lern-Engine (docs/ENGINE.md): monatlich SEC-Massendaten laden, Regeln prüfen und registrieren. Kein Handel, keine Mails.
+# Lern-Engine (docs/ENGINE.md) und Querschnitts-Lerner (docs/LEARNER.md): monatlich SEC-Massendaten laden, nachlernen, prüfen,
+# neue Prognose einfrieren. Kein Handel, keine Mails.
 on:
   schedule:
     - cron: "0 6 3 * *"       # monatlich am 3., 06:00 UTC
@@ -22,11 +23,17 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
       - run: python -m activist.discovery.engine
         env: {PYTHONPATH: src}
+      - name: Querschnitts-Lerner            # scheitert er, wird das Engine-Ergebnis trotzdem gesichert und der Lauf rot
+        if: ${{ !cancelled() }}
+        run: python -m activist.discovery.funda && python -m activist.discovery.sic && python -m activist.discovery.learner_live
+        env:
+          PYTHONPATH: src
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
       - name: Commit (append-only)
-        if: github.ref == 'refs/heads/main'
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         run: |
           git config user.name "activist-bot"; git config user.email "actions@users.noreply.github.com"
-          for f in journal/engine_registry.jsonl reports/engine.md reports/engine.json reports/engine_history.jsonl; do
-            if test -f "$f"; then git add "$f"; fi
+          for f in journal/engine_registry.jsonl reports/engine.md reports/engine.json reports/engine_history.jsonl journal/learner reports/learner.md reports/learner.json reports/learner_history.jsonl; do
+            if test -e "$f"; then git add "$f"; fi
           done
           git diff --cached --quiet || (git commit -m "engine: Lauf $(date -u +%F)" && ok=0; for i in 1 2 3 4 5 6 7 8; do git pull --rebase && git push && { ok=1; break; }; sleep $((RANDOM % 30 + 10)); done; [ $ok = 1 ])

@@ -61,3 +61,11 @@ def test_weekly_has_three_required_items():
         assert label in body
     html = report.weekly_html(date(2026, 1, 3))
     assert "Champion vs. Challenger" in html and "Lernstatus" in html
+
+
+def test_weekly_learner_block(env):
+    assert "QUERSCHNITTS-LERNER" not in report.weekly(date(2026, 1, 3))[1]
+    v = {k: {"n": 3, "mittel": 0.1, "e": 1.0, "belegt": k == "V1"} for k in ("V1", "V2", "V3", "V4")}
+    (env / "reports" / "learner.json").write_text(json.dumps({"date": "2027-04-03", "prognosen": 4, "monate": 3, "vorwaerts": v}))
+    assert "abgerechnet: 3 Monate | Messwerte vorwärts belegt: 1 von 4" in report.weekly(date(2026, 1, 3))[1]
+    assert "Querschnitts-Lerner" in report.weekly_html(date(2026, 1, 3))

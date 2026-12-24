@@ -24,7 +24,7 @@ def split_factors(p: np.ndarray) -> np.ndarray:
 
 
 class Panel:
-    def __init__(self, ftd: pd.DataFrame, form4: pd.DataFrame, shares: pd.DataFrame, h: int = H):
+    def __init__(self, ftd: pd.DataFrame, form4: pd.DataFrame, shares: pd.DataFrame, h: int = H, forward: bool = True):
         self.h = h
         f4 = form4[["filed", "cik", "symbol"]].dropna().drop_duplicates()
         f4 = f4[~f4.symbol.isin(["NONE", "N/A", "NA", ""])]
@@ -55,8 +55,9 @@ class Panel:
         # letzter bekannter Kurs der letzten 10 Tage (für Merkmale, kein Blick nach vorn)
         self.last = pd.DataFrame(self.adj).ffill(limit=10).to_numpy()
         self.last_raw = pd.DataFrame(self.raw).ffill(limit=10).to_numpy()
-        self.next = pd.DataFrame(self.adj).bfill(limit=EXIT_WAIT).to_numpy()
-        self.fwd = self._forward()
+        if forward:                                       # teuer; der Querschnitts-Lerner rechnet Folgerenditen selbst
+            self.next = pd.DataFrame(self.adj).bfill(limit=EXIT_WAIT).to_numpy()
+            self.fwd = self._forward()
 
     def _chain(self, ftd):
         """Neue CUSIP desselben Emittenten binnen 30 Handelstagen (Umfirmierung, Zusammenlegung) -> Reihe fortsetzen."""
