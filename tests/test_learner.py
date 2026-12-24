@@ -16,13 +16,18 @@ def env(monkeypatch):
 
 def synth(coef, months=60, n=300, seed=0, noise=.10, flip=None):
     """Künstlicher Querschnitt: r1 = Merkmale·coef + Rauschen; y = Rang der Summe über HT/STEP Monate."""
-    rng = np.random.default_rng(seed); X = rng.uniform(-.5, .5, (n, len(L.COLS))); out = []
+    rng = np.random.default_rng(seed); X = rng.uniform(-.5, .5, (n, len(L.COLS))); out = []; B = rng.normal(size=(2, n))
     R = np.stack([X @ (coef if flip is None or m < flip else -coef) + rng.normal(0, noise, n) for m in range(months)]); h = L.HT // L.STEP
     for m in range(months):
         d = pd.DataFrame(X, columns=L.COLS); d["s"], d["day"] = 300 + L.STEP * m, pd.Timestamp("2010-01-04") + pd.Timedelta(days=30 * m)
         d["j"] = d["cik"] = np.arange(n); d["g"], d["cap"], d["trad"], d["r1"] = np.arange(n) % 6, 1e9, True, R[m]
+        d["beta"], d["volw"] = B; d[[f"w{k}" for k in range(L.PARTS)]] = R[m][:, None] / L.PARTS + rng.normal(0, noise / 2, (n, L.PARTS))
         d["y"] = L.rank(R[m:m + h].sum(0)) if m + h <= months else np.nan; out.append(d)
     return pd.concat(out, ignore_index=True)
+
+
+def month(D):
+    return L.signals(D).groupby("s").S1.mean()
 
 
 def coef(**kw):
@@ -33,20 +38,39 @@ def coef(**kw):
 
 
 def test_learns_effect_against_wrong_prior():
-    D = synth(coef(mom12=-.06, mom6=-.06)); D["z"], W, b = L.learn(D); m = L.monthly(D)      # Vorwissen sagt: +
-    assert m.V1.iloc[0] < 0 < m.V1.iloc[-12:].mean() and m.V1.iloc[-12:].mean() > .15
+    D = synth(coef(mom12=-.06, mom6=-.06)); D["z"], W, b = L.learn(D); m = month(D)            # Vorwissen sagt: +
+    assert m.iloc[0] < 0 < m.iloc[-12:].mean() and m.iloc[-12:].mean() > .05     # Wochenwerte: höchstens rund 0,11
     assert W["Vorwissen"].iloc[0] == pytest.approx(1 / len(L.EXPERTS)) and W["Vorwissen"].iloc[-1] < .02
     assert b[L.COLS.index("mom12")] < 0
 
 
 def test_forgets_when_world_changes():
-    D = synth(coef(lpx=.12), months=110, flip=50); D["z"], W, _ = L.learn(D); m = L.monthly(D)
-    assert m.V1.iloc[30:50].mean() > .1 and m.V1.iloc[52:58].mean() < 0 < m.V1.iloc[-12:].mean()
+    D = synth(coef(lpx=.12), months=110, flip=50); D["z"], W, _ = L.learn(D); m = month(D)
+    assert m.iloc[30:50].mean() > .1 and m.iloc[52:58].mean() < 0 < m.iloc[-12:].mean()
 
 
 def test_no_effect_no_pass():
-    D = synth(coef(), months=72); D["z"], _, _ = L.learn(D); r = L.evaluate(D, "2012-01-01", "2016-12-31", .0125)
-    assert not any(v["pass"] for v in r.values()) and r["V4"]["mittel_monat"] < 0          # Kosten bleiben übrig
+    D = synth(coef(), months=72); D["z"], _, _ = L.learn(D); r = L.verdict(L.series(D[D.day >= "2012-01-01"]))
+    assert not any(v["belegt"] for v in r.values()) and r["S4"]["mittel"] < 0              # Kosten bleiben übrig
+
+
+def test_factor_neutral_measure_ignores_known_risk():
+    D = synth(coef(), months=24); D["z"] = D.beta.rank(pct=True)                           # Prognose ist nur Marktbeta, Beta wird belohnt
+    for k in range(L.PARTS):
+        D[f"w{k}"] = .02 * D.beta + np.random.default_rng(k).normal(0, .02, len(D))
+    r = L.verdict(L.series(D)); assert r["S1"]["belegt"] and not r["S2"]["belegt"] and abs(r["S2"]["mittel"]) < .1 < r["S1"]["mittel"]
+
+
+def test_verdict_fixed_dates_and_order():
+    up, no = np.tile([.05, .03, .04, .06], 7), np.tile([.05, -.05], 14); s4 = np.full(7, .01) + np.arange(7) / 1e4
+    r = L.verdict({"S1": (up, 4), "S2": (no, 4), "S3": (up, 4), "S4": (s4, 1)})
+    assert [r[k]["belegt"] for k in L.TESTS] == [True, False, False, False] and list(r["S1"]["termine"]) == [6] and r["S1"]["naechster_termin"] == 9
+    assert not L.verdict({k: (up[:20], 4) for k in L.TESTS})["S1"]["belegt"]                # Monat 5: noch kein Prüftermin
+
+
+def test_verdict_false_alarm_rate():
+    rng = np.random.default_rng(1); x = rng.standard_t(5, (3000, 144))
+    hit = np.mean([any(L.tval(v[:m * 4]) >= L.T_NEEDED for m in L.LOOKS) for v in x]); assert hit <= .055
 
 
 def test_prediction_ignores_unfinished_outcomes():

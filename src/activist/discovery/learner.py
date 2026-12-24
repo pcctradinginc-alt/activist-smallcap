@@ -9,17 +9,15 @@ Modell: Bayes-Ridge mit Vorwissen b0 (Vorzeichen aus der Fachliteratur) und Verg
 laufen als Experten parallel; ihr Gewicht folgt ihrer eigenen, bereits ausgereiften Trefferquote (Rangkorrelation).
 Kein Handel, keine Freigabe, keine Mails."""
 from __future__ import annotations
-import json, sys
-from datetime import date
+import json
 from itertools import combinations
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from ..common import JOURNAL, REPORTS, atomic_write_text
+from ..common import atomic_write_text
 from .engine import costs
 from .panel import Panel
 from .sic import group
-from .study import boot, holm
 
 STEP, LAG, HT, K = 21, 15, 126, 20              # Stichtagsabstand, Datenverzug, Lernziel (Handelstage), Depotplätze
 MAX_SECTOR = 5                                  # höchstens 5 von 20 Plätzen je Branche (25 % wie in config/risk_limits.yaml)
@@ -117,8 +115,10 @@ def dataset(P, funda: pd.DataFrame, f4: pd.DataFrame, f13: pd.DataFrame, sic: pd
                  "d13": pd.Index(ciks).isin(a13.cik).astype(float)}
             d = pd.DataFrame({k: rank(np.asarray(f[k], dtype=float), g) for k in FEATS})
             r1 = np.clip(F[s + 1 + STEP, j] / F[s + 1, j] - 1, -1, 3) if s + 1 + STEP < T else np.full(len(j), np.nan)
+            w = parts(F, s + 1, s + 1 + STEP, j) if s + 1 + STEP < T else np.full((len(j), PARTS), np.nan)
             y = rank(F[s + 1 + HT, j] / F[s + 1, j] - 1, g) if s + 1 + HT < T else np.full(len(j), np.nan)
         d["s"], d["day"], d["j"], d["cik"], d["g"], d["cap"], d["r1"], d["y"] = s, day, j, ciks, g, c, r1, y
+        d["beta"], d["volw"] = exposures(F, i, j); d[[f"w{k}" for k in range(PARTS)]] = w
         e = s if s < T else i                                     # zuletzt gehandelt: Kurs in den Tagen um den Einstieg (live: letzte Datentage)
         d["trad"] = obs[max(0, e - 4):e + 2, j].any(0)
         out.append(d)
@@ -202,33 +202,61 @@ def portfolio(D: pd.DataFrame, k: int = K, keep: float = 0.4, cost=costs) -> pd.
     return pd.DataFrame(rows, columns=["s", "day", "r", "bench", "neu"]).assign(ex=lambda x: x.r - x.bench)
 
 
-TESTS = {"V1": "Rangkorrelation Prognose/Monatsrendite", "V2": "bestes Fünftel gegen Universum, vor Kosten",
-         "V3": "schlechtestes Fünftel gegen Universum (umgekehrt), vor Kosten", "V4": "Depot mit 20 Plätzen gegen Universum, nach Kosten"}
+# Messwerte in fester Prüfreihenfolge (docs/LEARNER.md, Fassung 3)
+TESTS = {"S1": "Rangsignal: Prognose gegen Folgerendite", "S2": "dasselbe ohne Marktrisiko, Schwankung, Größe",
+         "S3": "wie S2, in Ertrag statt Rang", "S4": "Depot mit 20 Plätzen gegen Universum, nach Kosten"}
+LOOKS, T_NEEDED, PARTS = (6, 9, 12, 18, 24, 36), 2.3, 4   # Prüftermine in Monaten, nötiger t-Wert, Messabschnitte je Monat
 
 
-def monthly(D: pd.DataFrame) -> pd.DataFrame:
-    """Je Stichtag ein Wert je Test; Zeiträume grenzen aneinander, überlappen also nicht."""
-    E = D[D.z.notna() & D.r1.notna()]; rows = []
-    for s, g in E.groupby("s", sort=True):
-        q, m = g.z.rank(pct=True), g.r1.mean()
-        rows.append((s, g.day.iloc[0], ic(g.z.to_numpy(), g.r1.to_numpy()), g.r1[q > 0.8].mean() - m, m - g.r1[q <= 0.2].mean(), m))
-    m = pd.DataFrame(rows, columns=["s", "day", "V1", "V2", "V3", "markt"]).set_index("s")
-    return m.assign(V4=portfolio(E).set_index("s").ex)
+def exposures(F: np.ndarray, i: int, j: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Marktbeta und Schwankung aus Wochenrenditen eines Jahres bis zum Tag i."""
+    w = F[max(0, i - 250):i + 1:5][:, j]; r = np.clip(np.diff(np.log(np.where(w > 0, w, np.nan)), axis=0), -0.5, 0.5); ok = np.isfinite(r)
+    m = np.nanmean(r, axis=1); m = m - m.mean(); r0 = np.where(ok, r, 0.0)
+    b = np.where(ok.sum(0) >= 30, (r0 * m[:, None]).sum(0) / (ok * m[:, None] ** 2).sum(0), np.nan)
+    return b, np.where(ok.sum(0) >= 30, np.nanstd(r, axis=0), np.nan)
 
 
-def evaluate(D: pd.DataFrame, a: str, b: str, alpha: float, only=tuple(TESTS)) -> dict:
-    """Nur Stichtage, deren Monatsrendite vollständig in [a, b] liegt."""
-    days = D.drop_duplicates("s").set_index("s").day; end = days.shift(-1)
-    keep = days.index[(days >= a) & (end <= b)]; m = monthly(D[D.s.isin(keep)]); mo = np.arange(len(m)); res = {}
-    for k in only:
-        x = m[k].to_numpy(float); p, ci = boot(x, mo, reps=20000, block=3); beta = np.polyfit(m.markt, x, 1)
-        res[k] = {"n_monate": len(x), "mittel_monat": float(x.mean()), "t": float(x.mean() / x.std(ddof=1) * len(x) ** 0.5),
-                  "ci90": [float(c) for c in ci], "p": p, "marktbereinigt": float(beta[1])}
-    hp = holm({k: r["p"] for k, r in res.items()})
-    return {k: r | {"p_holm": hp[k], "pass": bool(r["mittel_monat"] > 0 and hp[k] < alpha)} for k, r in res.items()}
+def parts(F: np.ndarray, a: int, b: int, j: np.ndarray) -> np.ndarray:
+    """Rendite von Tag a bis b in vier aneinandergrenzenden Abschnitten (n x 4)."""
+    k = np.round(np.linspace(a, b, PARTS + 1)).astype(int)
+    return np.stack([np.clip(F[v, j] / F[u, j] - 1, -1, 3) for u, v in zip(k, k[1:])], axis=1)
 
 
-STUDY = (("2012_2016", "2012-07-01", "2016-12-31"), ("2017_2020", "2017-01-01", "2020-12-31"))
+def signals(D: pd.DataFrame) -> pd.DataFrame:
+    """Je Stichtag und Abschnitt S1 bis S3. S2/S3: Prognose und Rendite von Branche, Beta, Schwankung und Größe bereinigt."""
+    rk = lambda x: rank(x)
+    rows = []
+    for s, g in D[D.z.notna() & D.r1.notna()].groupby("s", sort=True):
+        E = np.column_stack([pd.get_dummies(g.g).to_numpy(float), rk(g.beta.to_numpy()), rk(g.volw.to_numpy()), rk(g.cap.to_numpy())])
+        q, r = np.linalg.qr(E); q = q[:, np.abs(np.diag(r)) > 1e-8]; res = lambda v: v - q @ (q.T @ v)
+        z = rk(g.z.to_numpy()); zn = res(z); zn = zn / zn.std() if zn.std() > 1e-9 else zn * 0
+        for k in range(PARTS):
+            v = g[f"w{k}"].to_numpy(); y = rk(v); e = res(np.clip(np.nan_to_num(v - np.nanmean(v)), -0.5, 0.5)); c = lambda a, b: float(np.corrcoef(a, b)[0, 1])
+            rows.append((s, g.day.iloc[0], k, c(z, y), c(zn, res(y)) if zn.any() else 0.0, float((zn * e).mean())))
+    return pd.DataFrame(rows, columns=["s", "day", "teil", "S1", "S2", "S3"])
+
+
+def series(D: pd.DataFrame) -> dict:
+    """Messreihen je Test und Werte je Monat."""
+    S = signals(D); return {k: (S[k].to_numpy(), PARTS) for k in ("S1", "S2", "S3")} | {"S4": (portfolio(D).ex.to_numpy(), 1)}
+
+
+def tval(x: np.ndarray) -> float:
+    return float(x.mean() / x.std(ddof=1) * len(x) ** 0.5) if len(x) > 2 and x.std(ddof=1) > 0 else 0.0
+
+
+def verdict(ser: dict) -> dict:
+    """Prüfung nur an den festen Terminen; ein Messwert zählt erst, wenn alle davor belegt sind."""
+    ok, out = True, {}
+    for k in TESTS:
+        x, per = ser[k]; n = len(x) // per; at = {m: round(tval(x[:m * per]), 2) for m in LOOKS if m <= n}
+        ok = ok and any(t >= T_NEEDED for t in at.values())
+        out[k] = {"monate": n, "mittel": float(x.mean()) if len(x) else None, "t": round(tval(x), 2), "termine": at, "belegt": ok,
+                  "naechster_termin": next((m for m in LOOKS if m > n), None)}
+    return out
+
+
+STUDY = (("2012_2016", "2012-07-01", "2016-12-31"), ("2017_2020", "2017-01-01", "2020-12-31"), ("2012_2020", "2012-07-01", "2020-12-31"))
 
 
 def load(data: str, until: str | None = None):
@@ -240,8 +268,13 @@ def load(data: str, until: str | None = None):
 
 
 def study(data: str = "data/discovery", out: str = "reports/learner_study_v2.json") -> dict:
-    """Entwicklungswerte der Fassung 2 (docs/LEARNER.md). Daten nach 2020 werden nicht geladen; ein Bestehen ist hier nicht vorgesehen."""
-    D = dataset(*load(data, STUDY[-1][2])); D["z"], W, _ = learn(D)
-    res = {n: {k: {a: v for a, v in r.items() if a != "pass"} for k, r in evaluate(D, a, b, 0.0).items()} for n, a, b in STUDY}
-    atomic_write_text(Path(out), json.dumps(res | {"gewichte": W.iloc[-1].round(3).to_dict()}, indent=1, ensure_ascii=False))
+    """Entwicklungswerte (kein Nachweis, Daten nach 2020 werden nicht geladen) und Rückprobe des Prüfplans: Wie oft wäre ein
+    Messwert für sich nach 6, 9 oder 12 Monaten belegt gewesen, gestartet an jedem Stichtag?"""
+    D = dataset(*load(data, "2020-12-31")); D["z"], W, _ = learn(D); res = {"gewichte": W.iloc[-1].round(3).to_dict()}
+    for n, a, b in STUDY:
+        ser = series(D[(D.day >= a) & (D.day <= b)]); res[n] = {}
+        for k, (x, per) in ser.items():
+            m = len(x) // per; hit = {q: [any(tval(x[i * per:(i + l) * per]) >= T_NEEDED for l in LOOKS if l <= q) for i in range(m - 11)] for q in (6, 9, 12)}
+            res[n][k] = {"monate": m, "mittel": float(x.mean()), "t": round(tval(x), 2), "belegt_bis_monat": {q: round(float(np.mean(h)), 2) for q, h in hit.items()}}
+    atomic_write_text(Path(out), json.dumps(res, indent=1, ensure_ascii=False))
     return res

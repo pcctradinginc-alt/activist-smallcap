@@ -3,7 +3,7 @@ name: engine
 # neue Prognose einfrieren. Kein Handel, keine Mails.
 on:
   schedule:
-    - cron: "0 6 3 * *"       # monatlich am 3., 06:00 UTC
+    - cron: "0 6 24 * *"      # monatlich am 24., 06:00 UTC (Messmonate des Lerners laufen ab dem 24.12.2026)
   workflow_dispatch:
 permissions:
   contents: write

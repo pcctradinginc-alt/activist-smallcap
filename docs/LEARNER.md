@@ -65,35 +65,47 @@ Gewinnrendite; branchenblinde Merkmale halten das für Qualität. Das Depot war 
   kostenlosen SEC Financial Statement Data Sets; vor der ersten Meldung gilt der erste bekannte Code).
 - **Höchstens 5 von 20 Depotplätzen je Branche**, wie `max_sector` in `config/risk_limits.yaml`.
 - Alles andere unverändert.
-- 2012–2020 ist für diese Fassung vollständig Entwicklungszeitraum. Werte daraus sind kein Nachweis:
-
-| | 2012–2016, je Monat (t) | 2017–2020, je Monat (t) |
-|---|---:|---:|
-| V1 Rangkorrelation | +0,058 (5,2) | +0,039 (3,1) |
-| V2 bestes Fünftel | +0,4 % (2,2) | −0,2 % (−0,8) |
-| V3 schlechtestes Fünftel gemieden | +0,9 % (3,3) | +0,5 % (1,2) |
-| V4 Depot nach Kosten | +0,1 % (0,2) | −0,7 % (−1,3) |
-
-  Der Lerner erkennt Verlierer besser als Gewinner. Ein Kaufdepot verdient damit nach heutigen Kosten nichts.
+- 2012–2020 ist für diese Fassung vollständig Entwicklungszeitraum. Werte daraus sind kein Nachweis.
 - **Verschluss:** Ergebnisse von 2021 bis 2026-12-24 bleiben ungeöffnet. Sie werden weder angezeigt noch gelernt (`learner_live.SEALED`);
   Kurse dieser Jahre dienen nur als Merkmale heutiger Prognosen.
 
-### Vorwärtstest (einziger Nachweisweg)
-Je Kalendermonat wird eine Prognose für alle Aktien mit Prüfsumme in `journal/learner/` eingefroren, bevor die gemessene Rendite
-beginnt. Vorhandene Dateien werden nie überschrieben; eine veränderte Datei bricht den Lauf ab. Abgerechnet wird von Prognose zu
-Prognose, V1 bis V4 wie oben. Nachweis über einen e-Wert je Messwert (Wettrechnung, jederzeit ablesbar, ohne Strafe für häufiges
-Hinsehen): belegt ab **20**, in fester Reihenfolge V1 → V3 → V2 → V4. Ein Messwert zählt erst, wenn alle davor belegt sind; so
-bleibt der Fehlalarm insgesamt bei höchstens 5 %. Die Wettrechnung setzt voraus, dass ein Monat den folgenden nicht vorhersagt; das
-gilt näherungsweise.
+### Vorwärtstest
+Etwa jeden Monat (am 24., mindestens 25 Tage Abstand) wird eine Prognose für alle Aktien mit Prüfsumme in `journal/learner/`
+eingefroren, bevor die gemessene Rendite beginnt. Vorhandene Dateien werden nie überschrieben; eine veränderte Datei bricht den Lauf ab.
 
-Dauer bis zum Nachweis (Simulation, Streuung aus 2012–2020):
+**Prüfplan (2026-12-24, festgelegt vor der ersten abgerechneten Rendite).** Ziel: Signalnachweis in 6 bis 12 statt 33 Monaten, ohne die
+Fehlalarmgrenze von 5 % anzuheben.
+- Gemessen wird in vier Abschnitten je Monat (S1 bis S3); S4 monatlich.
+- Geprüft wird nur nach **6, 9, 12, 18, 24 und 36** abgerechneten Monaten. Belegt ab **t = 2,3** an einem dieser Termine. Die Grenze enthält den
+  Aufschlag für sechsmaliges Hinsehen (Simulation: 2,22; mit Dreimonatsblöcken der echten Reihen höchstens 5,3 % Fehlalarm bei 2,22).
+- Feste Reihenfolge S1 → S2 → S3 → S4. Ein Messwert zählt erst, wenn alle davor belegt sind.
 
-| Messwert | angenommene Stärke je Monat | typische Dauer |
-|---|---|---:|
-| V1 | +0,045 (Mittel 2012–2020) | 33 Monate |
-| V1 | +0,025 (halbiert) | 66 Monate |
-| V3 | +0,65 % | 160 Monate |
-| V4 | +0,5 % (optimistisch; gemessen wurde ein negativer Wert) | rund 300 Monate |
+Rückprobe: Prüfplan an jedem Stichtag 2012–2019 neu gestartet, jeder Messwert für sich. Dieselben Jahre dienten der Entwicklung, die
+Anteile sind also eher zu günstig:
+
+| | Messwert | t 2012–2016 | t 2017–2020 | belegt bis Monat 6 | bis 9 | bis 12 |
+|---|---|---:|---:|---:|---:|---:|
+| S1 | Rangsignal: Prognose gegen Folgerendite | +6,4 | +5,1 | 55 % | 81 % | 88 % |
+| S2 | dasselbe, bereinigt um Branche, Marktrisiko, Schwankung, Größe | +5,9 | +3,0 | 26 % | 45 % | 60 % |
+| S3 | wie S2, in Ertrag statt Rang, vor Kosten | +4,8 | +1,3 | 16 % | 27 % | 38 % |
+| S4 | Depot mit 20 Plätzen gegen Universum, nach Kosten | +0,2 | −1,3 | 0 % | 1 % | 1 % |
+
+**Was ein Beleg bedeutet.**
+- **S1:** Die Rangfolge sagt etwas voraus. Das kann der bekannte Effekt sein, dass ruhige Aktien wilde schlagen. Kein neues Alpha.
+- **S2:** Es bleibt Vorhersagekraft jenseits der bekannten Risiken. Erst das spricht für eigenständiges Alpha.
+- **S3:** Sie zeigt sich auch in Ertrag, nicht nur in der Rangfolge.
+- **S4:** Es lohnt sich nach Kosten.
+
+Termine: Abgerechnet wird, sobald die Kurse vorliegen (rund ein Monat Verzug). Monat 6 wird Ende Juli 2027 geprüft, Monat 9 Ende Oktober
+2027, Monat 12 Ende Januar 2028.
+
+### Abkürzung: Verschluss öffnen (nur mit ausdrücklicher Freigabe des Eigentümers)
+Die Jahre 2021 bis 2026 sind für diesen Lerner ungesehen. Einmal geöffnet, beantworten sie dieselbe Frage sofort, sind danach aber für jede
+spätere Idee verbraucht. Regel, falls freigegeben: ein einziger Lauf mit unverändertem Code, S1 → S2 → S3 → S4, belegt ab t = 2,0 je Messwert.
+
+### Geprüft und verworfen: frischere Daten
+Insiderkäufe bis zum Vortag statt aus Quartalspaketen und Kurse vom Vortag statt 15 Tage alt änderten die Trennschärfe kaum (S1: t 8,4 bis 8,5
+statt 8,5 über 2012–2020; S2: 5,7 bis 5,9 statt 5,6). Ein täglicher Zusatzabruf lohnt nicht.
 
 Ändert sich das Verfahren, steigt `VERSION`, und der Vorwärtstest beginnt von vorn. Nachlernen und Umgewichten der Varianten sind
 Teil des Verfahrens und zählen nicht als Änderung.
