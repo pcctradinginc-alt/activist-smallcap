@@ -91,7 +91,7 @@ def proven(e: dict) -> dict:
 def report(out: dict) -> str:
     q = lambda v: "–" if v is None else f"{v:+.1%}".replace(".", ","); de = lambda v, n: f"{v:.{n}f}".replace(".", ",")
     A = [f"# Querschnitts-Lerner (Stand {out['date']})", "", "Forschung, kein Handel, keine Kaufempfehlung. Verfahren und Prüfregeln: `docs/LEARNER.md`.", "",
-         f"Gelernt aus {out['zeilen']:,} Aktienmonaten; Kurse bis {out['kurse_bis']}, Form 4 bis {out['form4_bis']}.".replace(",", ".", 1),
+         f"Gelernt aus {out['zeilen']:,} Aktienmonaten (2021 bis zum Start des Vorwärtstests gesperrt); Kurse bis {out['kurse_bis']}, Form 4 bis {out['form4_bis']}.".replace(",", ".", 1),
          f"Eingefrorene Prognosen: {out['prognosen']}, davon abgerechnet: {out['monate']} Monate.", "", "## Vorwärtstest (nur eingefrorene Prognosen)", "",
          "| Messwert | Monate | Mittel je Monat | Evidenz | nötig | Stand |", "|---|---:|---:|---:|---:|---|"]
     for k in ORDER:
@@ -113,7 +113,7 @@ def main(data: str = "data/discovery", today: str | None = None) -> dict:
     info = {"kurse_bis": str(P.days[-1].date()), "form4_bis": str(f4.filed.max().date())}
     fc = forecasts(); m = settle(P, fc); neu = freeze(D, P, f4, today, info)
     e = {k: e_value(m[k], *BET[k]) for k in L.TESTS}; ok = proven(e)
-    out = {"date": today, **info, "zeilen": len(D), "prognosen": len(fc) + neu, "monate": len(m),
+    out = {"date": today, **info, "zeilen": int(D.y.notna().sum()), "prognosen": len(fc) + neu, "monate": len(m),
            "vorwaerts": {k: {"n": len(m), "mittel": float(m[k].mean()) if len(m) else None, "e": e[k], "belegt": ok[k]} for k in L.TESTS},
            "varianten": {k: round(float(v), 3) for k, v in w.items()}, "merkmale": [(k, round(float(v), 4)) for k, v in top]}
     atomic_write_text(REPORTS / "learner.json", json.dumps(out, ensure_ascii=False, indent=1)); atomic_write_text(REPORTS / "learner.md", report(out))
