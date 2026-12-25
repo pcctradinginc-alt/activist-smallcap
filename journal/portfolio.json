@@ -58,7 +58,10 @@
   "E02226-7477",
   "paulesinger-SER:AMRZ",
   "boazweinstein-SER:BBBIOTECH",
-  "1580320-1016281"
+  "1580320-1016281",
+  "E40869-5983",
+  "E38425-8103",
+  "E27325-4095"
  ],
  "history": [
   {
@@ -90,9 +93,15 @@
    "value": 20000,
    "cash": 20000,
    "positions": 0
+  },
+  {
+   "date": "2026-12-25",
+   "value": 20000,
+   "cash": 20000,
+   "positions": 0
   }
  ],
- "last_run": "2026-12-24",
+ "last_run": "2026-12-25",
  "reset_reason": "P0: historical JP signals and board-lot errors; old journal preserved",
  "reset_source_commit": "237d432e7b418fd2ade53e5ff356ceb8d8cf6728"
 }
