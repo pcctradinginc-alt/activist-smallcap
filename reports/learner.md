@@ -1,4 +1,4 @@
-# Querschnitts-Lerner (Stand 2026-12-24)
+# Querschnitts-Lerner (Stand 2026-12-26)
 
 Forschung, kein Handel, keine Kaufempfehlung. Verfahren und Prüfregeln: `docs/LEARNER.md`.
 
