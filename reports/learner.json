@@ -1,0 +1,85 @@
+{
+ "date": "2026-12-24",
+ "kurse_bis": "2026-11-30",
+ "form4_bis": "2026-09-30",
+ "zeilen": 192527,
+ "prognosen": 1,
+ "monate": 0,
+ "vorwaerts": {
+  "S1": {
+   "monate": 0,
+   "mittel": null,
+   "t": 0.0,
+   "termine": {},
+   "belegt": false,
+   "naechster_termin": 6
+  },
+  "S2": {
+   "monate": 0,
+   "mittel": null,
+   "t": 0.0,
+   "termine": {},
+   "belegt": false,
+   "naechster_termin": 6
+  },
+  "S3": {
+   "monate": 0,
+   "mittel": null,
+   "t": 0.0,
+   "termine": {},
+   "belegt": false,
+   "naechster_termin": 6
+  },
+  "S4": {
+   "monate": 0,
+   "mittel": null,
+   "t": 0.0,
+   "termine": {},
+   "belegt": false,
+   "naechster_termin": 6
+  }
+ },
+ "varianten": {
+  "Vorwissen": 0.001,
+  "linear, 24 Monate": 0.185,
+  "linear, alles": 0.16,
+  "linear vorsichtig, 24 Monate": 0.23,
+  "linear vorsichtig, alles": 0.243,
+  "Paare": 0.103,
+  "Paare vorsichtig": 0.077
+ },
+ "merkmale": [
+  [
+   "vol",
+   -0.034
+  ],
+  [
+   "ftdq",
+   -0.0327
+  ],
+  [
+   "lpx",
+   0.0326
+  ],
+  [
+   "buyers",
+   0.0225
+  ],
+  [
+   "sellers",
+   0.0178
+  ],
+  [
+   "size",
+   0.0177
+  ],
+  [
+   "bm",
+   0.0163
+  ],
+  [
+   "roa",
+   0.0162
+  ]
+ ]
+}

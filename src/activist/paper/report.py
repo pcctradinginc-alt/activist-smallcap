@@ -95,6 +95,17 @@ def _engine_lines() -> list[str]:
         return []
 
 
+def _learner_lines() -> list[str]:
+    """Kurzblock zum Querschnitts-Lerner (docs/LEARNER.md); entfällt, wenn noch kein Lauf vorliegt."""
+    try:
+        o = json.loads((REPORTS / "learner.json").read_text(encoding="utf-8")); v = o["vorwaerts"]
+        n = sum(x["belegt"] for x in v.values())
+        return [f"QUERSCHNITTS-LERNER (Stand {o['date']})", f"Eingefrorene Prognosen: {o['prognosen']} | abgerechnet: {o['monate']} Monate | "
+                f"Messwerte vorwärts belegt: {n} von {len(v)}"]
+    except Exception:
+        return []
+
+
 def weekly(today: date | None = None) -> tuple[str, str]:
     today = today or date.today()
     st = load_state()
@@ -140,8 +151,9 @@ def weekly(today: date | None = None) -> tuple[str, str]:
     L += [f"- {r['ticker'] or '?'} ({r['region']}): {r['reason']}" for r in rows[:25]] or ["keine"]
     if len(rows) > 25:
         L.append(f"… und {len(rows) - 25} weitere")
-    if eng := _engine_lines():
-        L += ["", *eng]
+    for block in (_engine_lines(), _learner_lines()):
+        if block:
+            L += ["", *block]
     L += ["", f"Journal-Prüfwert: {file_hash(TRADES) if TRADES.exists() else '-'}",
           "Papier-Trades aus einem Forschungssystem. Keine Anlageberatung."]
     body = "\n".join(_de(l) if not l.startswith("Journal-Prüfwert") else l for l in L)
@@ -169,6 +181,8 @@ def weekly_html(today: date | None = None) -> str:
     cards.append(H.card("Forschung", "".join(H.text(H.e(line), 13) for line in research.lines(today))))
     if eng := _engine_lines():
         cards.append(H.card("Lern-Engine", "".join(H.text(H.e(_de(line)), 13) for line in eng)))
+    if lrn := _learner_lines():
+        cards.append(H.card("Querschnitts-Lerner", "".join(H.text(H.e(_de(line)), 13) for line in lrn)))
     rows = []
     for x in sorted(st["positions"].values(), key=lambda v: v["entry_date"]):
         r = x["last_eur"] / x["entry_eur"] - 1
