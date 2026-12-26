@@ -86,11 +86,14 @@ def _engine_lines() -> list[str]:
     try:
         from ..discovery import engine
         out = json.loads((REPORTS / "engine.json").read_text(encoding="utf-8"))
-        s = [v["status"] for v in engine.state(engine.load_registry(JOURNAL / "engine_registry.jsonl")).values()]
+        st = engine.state(engine.load_registry(JOURNAL / "engine_registry.jsonl"))
+        s = [v["status"] for v in st.values()]
         be = [v for e in out["evidence"] if (v := e.get("break_even_eur")) and v == v]                 # ohne None/NaN
         best = f"ab {min(be):,.0f} € je Position (auswahlverzerrt)" if be else "bei keiner Positionsgröße"
+        test = [engine.describe(engine.split(r)) for r, v in st.items() if v["status"] in ("aktiv", "bestätigt")][:3]
         return [f"LERN-ENGINE (Stand {out['date']})", f"Regeln: {s.count('aktiv')} aktiv | {s.count('bestätigt')} bestätigt | "
-                f"{s.count('verworfen')} verworfen", f"Beste Regel im Vorwissen deckt die Kosten {best}"]
+                f"{s.count('verworfen')} verworfen", f"Beste Regel im Vorwissen deckt die Kosten {best}",
+                *([f"Im Test: {'; '.join(test)}"] if test else [])]
     except Exception:
         return []
 

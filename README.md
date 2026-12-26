@@ -39,6 +39,7 @@ src/activist/
   learn/    ranker.py                        Challenger (Schattenmodus, handelt nicht)
   discovery/  fetch.py, panel.py, study.py   Entdeckungsstudie mit SEC-Massendaten (docs/DISCOVERY_PROTOCOL.md)
               engine.py                      Lern-Engine, nur vorwärts gültig, handelt nicht (docs/ENGINE.md)
+              engine_sim.py                  Lernnachweis der Engine mit bekannter Wahrheit (künstliche Daten)
               learner.py, learner_live.py    Querschnitts-Lerner über alle Universumsaktien, handelt nicht (docs/LEARNER.md)
   health.py                                  Systemstatus, Quellen-Überwachung
   notify/   mail.py                          E-Mail (SMTP)
@@ -83,6 +84,7 @@ python -m activist.cli health               # Systemstatus; Exit-Code 1 bei Ausf
 python -m activist.cli paper                # Papierdepot-Tageslauf
 python -m activist.discovery.fetch          # SEC-Massendaten nach data/discovery (benötigt pyarrow)
 python -m activist.discovery.engine         # Lern-Engine: prüfen und registrieren -> reports/engine.md, journal/engine_registry.jsonl
+python -m activist.discovery.engine_sim 0   # Lernnachweis (künstlich, ~30 min); --null = Welt ohne echten Effekt
 python -m activist.discovery.funda && python -m activist.discovery.sic && python -m activist.discovery.learner_live   # Lerner: nachlernen, Prognose einfrieren -> reports/learner.md, journal/learner
 python -m activist.cli freeze --note "..."  # Protokoll einfrieren (Prüfsummen aller ergebnisrelevanten Dateien)
 ```

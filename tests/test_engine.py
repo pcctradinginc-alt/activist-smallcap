@@ -77,8 +77,8 @@ def test_parse_unknown_token(token):
 
 
 def test_describe_joins_german_texts():
-    assert engine.describe(("insider", "capM<300")) == "Organmitglied und Marktwert < 300 Mio. $"
-    assert engine.describe(("n30>=3", "valk>=100")) == "≥3 Insider in 30 Tagen und Kauf ≥100.000 $"
+    assert engine.describe(("insider", "capM<300")) == "Organmitglied und Marktwert < 300 Mio. $ (126 Tage)"
+    assert engine.describe(("n30>=3", "valk>=100", "h252")) == "≥3 Insider in 30 Tagen und Kauf ≥100.000 $ (252 Tage)"
     assert all(engine.describe((t,)) for t in engine.TOKENS)
 
 
@@ -96,8 +96,20 @@ def test_valid_and_canon():
 
 def test_base_rules():
     rs = engine.base_rules()
-    assert len(rs) == 454 == len({engine.rule_id(r) for r in rs})
-    assert all(engine.valid(r) and engine.canon(r) == r and len(r) <= 2 for r in rs)
+    assert len(rs) == 2 * 454 == len({engine.rule_id(r) for r in rs})            # jede Bedingung mit 126 und 252 Tagen
+    assert all(engine.valid(r) and engine.canon(r) == r and sum(t != "h252" for t in r) <= 2 for r in rs)
+    assert {engine.horizon(r) for r in rs} == {126, 252}
+
+
+def test_horizon_token_does_not_count_and_is_unique():
+    assert engine.valid(("insider", "capM<300", "mom<=-0.3", "h252"))              # 3 Bedingungen + Haltedauer
+    assert not engine.valid(("insider", "h252", "h252"))
+    assert engine.canon(("h252", "capM<300", "insider")) == ("insider", "capM<300", "h252")
+    assert engine.horizon(("insider",)) == 126 and engine.excol(252) == "ex_252" and engine.excol(126) == "ex"
+    o = pd.DataFrame({"t": [0, 10, 300], "cik": [1, 1, 1], "insider": [True] * 3})
+    assert len(engine.select(o, ("insider",))) == 2 and len(engine.select(o, ("insider", "h252"))) == 2
+    assert len(engine.select(o.assign(t=[0, 200, 300]), ("insider", "h252"))) == 2   # 300-0 >= 252, 200 innerhalb
+    assert len(engine.select(o.assign(t=[0, 200, 300]), ("insider",))) == 2          # 200 >= 126 -> neuer Fall, 300 nicht
 
 
 def test_expand_adds_one_token():
@@ -208,8 +220,8 @@ def mixed():
 
 
 def test_search_refines_best_rules_without_duplicates():
-    ev = engine.search(mixed())
-    assert ev.index.is_unique and len(ev) > len(engine.base_rules())
+    ev = engine.search(mixed())                                     # ohne Spalte ex_252: nur 126-Tage-Regeln bewertet
+    assert ev.index.is_unique and len(ev) > len(engine.base_rules()) // 2 and set(ev.h) == {126}
     lens = [len(engine.split(r)) for r in ev.index]
     assert max(lens) == 3
     assert any({"insider", "capM<300"} < set(engine.split(r)) for r in ev.index)
@@ -278,7 +290,8 @@ def test_step_registers_nothing_on_negative_prior():
     assert new == [] and out["registered_total"] == 0 and out["searched"] >= 454 and out["kappa"] == 1.0
 
 
-def test_step_registers_sealed_indexed_and_monthly_limited():
+def test_step_registers_sealed_indexed_and_monthly_limited(monkeypatch):
+    monkeypatch.setattr(engine, "MAX_OVERLAP", 1.01)                   # Kontingent prüfen, nicht die Vielfalt
     o = mixed()
     new, out = engine.step(o, [], TODAY)
     assert len(new) == engine.MAX_NEW == out["registered_total"]
@@ -330,7 +343,8 @@ def test_step_discards_futile_rule_and_refills_slot():
     assert len(added) == 1 and added[0]["rule"] != "cfo" and added[0]["index"] == engine.MAX_ACTIVE + 1
 
 
-def test_step_expires_old_rules_and_frees_slots():
+def test_step_expires_old_rules_and_frees_slots(monkeypatch):
+    monkeypatch.setattr(engine, "MAX_OVERLAP", 1.01)                   # Plätze prüfen, nicht die Vielfalt
     o, reg = mixed(), fillers(engine.MAX_ACTIVE)
     assert engine.step(o, reg, "2032-01-01")[0] == []                     # genau MAX_AGE_DAYS: läuft noch
     new, out = engine.step(o, reg, "2032-01-02")
@@ -437,9 +451,9 @@ def test_report_lists_rule_threshold_and_break_even():
     results = {"insider": {"n": 7, "mean": 0.021, "e": 1.5, "p_boot": None, "status": "aktiv",
                            "missing": 2, "deff": 1.8}}
     md = engine.report([entry("insider")], output(results=results, calibration_pairs=3), TODAY, {})
-    assert "| 1 | Organmitglied | aktiv | 2027-01-01 | +3.0% | 7 | 2 | +2.1% | 1.8 | 1.50 | 40 | – |" in md
+    assert "| 1 | Organmitglied (126 Tage) | aktiv | 2027-01-01 | +3.0% | 7 | 2 | +2.1% | 1.8 | 1.50 | 40 | – |" in md
     assert "keine Regel registriert" not in md and "aus 3 Regeln" in md
-    assert "| Organmitglied und Marktwert < 300 Mio. $ |" in md and "lohnt ab Position" in md
+    assert "| Organmitglied und Marktwert < 300 Mio. $ (126 Tage) |" in md and "lohnt ab Position" in md
     assert "| 1.234 € |" in md and "| nie |" in md
 
 
@@ -464,8 +478,42 @@ def test_kappa_zero_keeps_learning_from_forward_data():
     from activist.discovery import engine_sim as S
     o, _ = S.universe(seed=3, n_prior=6000, n_fwd=12000)
     ev = engine.evidence(o, [S.PLANTED, S.FAKES[0]], kappa=0.0)
-    good, fake = engine.rule_id(S.PLANTED), engine.rule_id(engine.canon(S.FAKES[0]))
+    good, fake = engine.rule_id(S.PLANTED + ("h252",)), engine.rule_id(engine.canon(S.FAKES[0]))
+    ev = engine.evidence(o, [S.PLANTED + ("h252",), S.FAKES[0]], kappa=0.0)   # echter Vorteil baut sich über 252 Tage auf
     assert ev.loc[good, "post"] > 0 and ev.loc[good, "n_fwd"] > 0
     assert ev.loc[fake, "post"] < 0                       # Scheinregel: Historie zählt nicht mehr, vorwärts negativ
     ev1 = engine.evidence(o, [S.FAKES[0]], kappa=1.0)
     assert ev1.loc[fake, "post"] > ev.loc[fake, "post"]   # mit vollem Vertrauen in die Historie sähe sie besser aus
+
+
+def test_step_skips_near_duplicates_of_active_rules():
+    """Vielfalt: steckt mehr als MAX_OVERLAP der Käufe der kleineren Regel in einer aktiven, wird sie nicht registriert."""
+    o = mixed()
+    new, _ = engine.step(o, [], TODAY)
+    use = engine._usable(o)
+    sets = [set(use.index[engine.mask(use, engine.split(e["rule"]))]) for e in new]
+    for i in range(len(sets)):
+        for k in range(i):
+            assert len(sets[i] & sets[k]) / min(len(sets[i]), len(sets[k])) <= engine.MAX_OVERLAP
+
+
+def test_ucb_is_optimistic_and_vanishes_without_exploration(monkeypatch):
+    """Erkunden: UCB liegt nie unter der Punktschätzung; mit EXPLORE_Z = 0 fallen beide zusammen."""
+    rng = np.random.default_rng(0)
+    o = join(frame(120, ex=0.04 + rng.normal(0, 0.5, 120), insider=True, cap=1e8),
+             *[frame(120, ex=-0.03 + rng.normal(0, 0.5, 120), cfo=True) for _ in range(3)])
+    ev = engine.evidence(o, engine.base_rules(), 1.0, {engine.rule_id(r) for r in engine.base_rules()})
+    e = ev.dropna(subset=["post"]); assert len(e) and (e.ucb >= e.post).all() and (e.ucb > e.post).any()
+    monkeypatch.setattr(engine, "EXPLORE_Z", 0.0)
+    ev0 = engine.evidence(o, engine.base_rules(), 1.0, {engine.rule_id(r) for r in engine.base_rules()})
+    e0 = ev0.dropna(subset=["post"]); assert np.allclose(e0.ucb, e0.post)
+
+
+def test_252_rule_discarded_early_when_halfway_gross_is_flat():
+    """Frühes Verwerfen: 252-Tage-Regel, deren Fälle nach 126 Tagen brutto ≤ 0 liegen (n >= FUTILE_N), fliegt vor Reife raus."""
+    n = engine.FUTILE_N + 20
+    o = frame(n, ex=-0.02, insider=True).assign(ex_252=np.nan, filed=pd.Timestamp("2027-03-01"), entry=pd.Timestamp("2027-03-02"))
+    o = o.assign(t=np.arange(n) * 130, cik=np.arange(n))
+    reg = [entry("insider+h252", day="2027-01-01")]
+    new, out = engine.step(o, reg, "2028-01-03")
+    assert any(e["event"] == "verworfen" and e["rule"] == "insider+h252" and "interim_gross" in e for e in new)

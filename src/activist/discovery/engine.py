@@ -1,13 +1,17 @@
 """Lernende Alpha-Suche, nur vorwärts gültig (docs/ENGINE.md).
 
 Kreislauf je Lauf:
-1. Merkmale aller Insiderkäufe (Bausteine der Entdeckungsstudie: purchases -> context -> attach).
+1. Merkmale aller Insiderkäufe (Bausteine der Entdeckungsstudie: purchases -> context -> attach) und Überrendite für jede
+   Haltedauer in HORIZONS (126 und 252 Handelstage). Die Kosten fallen je Trade an, die Überrendite wächst mit der Zeit:
+   Haltedauer ist deshalb Teil jeder Regel, und die Engine sucht selbst, wo der Vorteil die Kosten überholt.
 2. Suche: Regelsprache aus Merkmalen mit Schwellen (31 Bausteine). Grundraum = Einzelbausteine und Paare; dazu verfeinert die
    Engine ihre derzeit besten Regeln um einen weiteren Baustein (Strahlsuche). Der Suchraum wächst also mit dem Gelernten.
 3. Vorwissen je Regel aus 2010–2016 (bereits verbraucht) plus allen Fällen ab ENGINE_START, empirisch-bayesianisch geschrumpft
    und mit dem Kalibrierfaktor κ korrigiert. Fälle mit Einstieg 2017 bis ENGINE_START werden nie ausgewertet (verbraucht bzw.
    reserviert); diese Jahre liefern nur Merkmale der Vergangenheit (z. B. Kaufpause) für spätere Fälle.
-4. Register: die besten noch nicht registrierten Regeln werden mit Datum, Prüfsumme und eigener e-Schwelle eingetragen, BEVOR
+4. Register (Erkunden): registriert wird optimistisch – Vorwissen + EXPLORE_Z Standardabweichungen > 0 (UCB) –, damit die
+   Engine unsichere, aber aussichtsreiche Regeln überhaupt testet; Varianten derselben Idee (mehr als MAX_OVERLAP der Käufe
+   der kleineren Regel stecken in einer aktiven) nicht doppelt – die Plätze gehen an verschiedene Ideen. Die besten noch nicht registrierten Regeln werden mit Datum, Prüfsumme und eigener e-Schwelle eingetragen, BEVOR
    ein Fall für sie zählt. Online-Testen: Regel Nr. j bekommt den Fehleranteil α·γ_j mit Σγ_j <= 1 (γ_j = 1/(j(j+1))); damit
    ist die Wahrscheinlichkeit irgendeiner falschen Bestätigung über unbegrenzt viele Regeln höchstens α (exakt bei
    unabhängigen Fällen, bei Korrelation näherungsweise über die Dämpfung in 5.).
@@ -31,13 +35,16 @@ from ..common import JOURNAL, REPORTS, atomic_write_text, params
 from .panel import H, Panel
 from .study import attach, boot, context, dedupe, purchases
 
-VERSION = 2
+VERSION = 3
 ENGINE_START = "2026-12-22"                     # Fälle ab hier sind Vorwärtsdaten (nach Festlegung dieses Moduls)
 PRIOR = ("2010-01-01", "2016-12-31")             # einzig zulässige Historie für das Vorwissen
 REGISTRY = JOURNAL / "engine_registry.jsonl"
 ALPHA, MAX_ACTIVE, MAX_NEW, MIN_PRIOR_N, MIN_CONFIRM_N, FUTILE_N = 0.05, 10, 3, 100, 50, 100
 BEAM, MAX_LEN, MIN_CAL_N, MIN_CAL_RULES, MAX_AGE_DAYS = 10, 3, 30, 3, 1826   # aktive Regel läuft höchstens 5 Jahre
 LAMBDA_MAX = 0.5
+HORIZONS = (H, 252)                              # Haltedauern in Handelstagen; H = 126 ist Vorgabe (Regel ohne h-Baustein)
+HTOK = {f"h{h}": h for h in HORIZONS if h != H}  # Baustein für abweichende Haltedauer, zählt nicht zur Regellänge
+EXPLORE_Z, MAX_OVERLAP = 1.0, 0.5                # Optimismus bei Unsicherheit; höchstens 50 % der kleineren Regel geteilt
 SCALE = 4.5          # |Nettoüberrendite| <= 4,1 (Rendite gekappt bei +300 %, Vergleich zwischen −100 % und +300 %) -> x/SCALE in [−1, 1]
 
 BOOL = {                                         # Bausteine ohne Schwelle; nur Information bis zur Meldung
@@ -61,10 +68,20 @@ NUM = {                                          # Familie: (Spalte, [(Operator,
 CONFLICT = {frozenset(("momup", "mom")), frozenset(("insider", "ten"))}
 _TOK = re.compile(r"^([A-Za-z0-9]+?)(>=|<=|<)(-?[0-9.]+)$")
 TOKENS = list(BOOL) + [f"{f}{op}{v:g}" for f, (_, grid, _) in NUM.items() for op, vs in grid for v in vs]
-_ORDER = {t: i for i, t in enumerate(TOKENS)}
+_ORDER = {t: i for i, t in enumerate(TOKENS + list(HTOK))}
+
+
+def horizon(rule) -> int:
+    return next((HTOK[t] for t in rule if t in HTOK), H)
+
+
+def excol(h: int) -> str:
+    return "ex" if h == H else f"ex_{h}"
 
 
 def _parse(tok: str):
+    if tok in HTOK:
+        return "h", (f"{HTOK[tok]} Handelstage halten", lambda o: pd.Series(True, index=o.index))
     if tok in BOOL:
         return tok, BOOL[tok]
     m = _TOK.match(tok)
@@ -82,7 +99,7 @@ def family(tok: str) -> str:
 
 def valid(rule) -> bool:
     fams = [family(t) for t in rule]
-    return len(rule) <= MAX_LEN and len(set(fams)) == len(fams) and not any(
+    return sum(t not in HTOK for t in rule) <= MAX_LEN and len(set(fams)) == len(fams) and not any(
         frozenset(p) in CONFLICT for p in combinations(fams, 2))
 
 
@@ -91,13 +108,14 @@ def canon(rule) -> tuple[str, ...]:
 
 
 def base_rules() -> list[tuple[str, ...]]:
-    """Grundraum: alle Einzelbausteine und gültigen Paare (vorab bekannt)."""
-    return [(t,) for t in TOKENS] + [p for p in combinations(TOKENS, 2) if valid(p)]
+    """Grundraum: alle Einzelbausteine und gültigen Paare, je mit jeder Haltedauer (vorab bekannt)."""
+    cond = [(t,) for t in TOKENS] + [p for p in combinations(TOKENS, 2) if valid(p)]
+    return cond + [r + (t,) for t in HTOK for r in cond]
 
 
 def expand(top: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
     """Strahlsuche: jede der besten Regeln um einen weiteren gültigen Baustein verfeinern."""
-    out = {canon(r + (t,)) for r in top if len(r) < MAX_LEN for t in TOKENS if t not in r}
+    out = {canon(r + (t,)) for r in top if sum(x not in HTOK for x in r) < MAX_LEN for t in TOKENS if t not in r}
     return sorted((r for r in out if valid(r)), key=lambda r: [_ORDER[t] for t in r])
 
 
@@ -110,14 +128,21 @@ def split(rid: str) -> tuple[str, ...]:
 
 
 def describe(rule) -> str:
-    return " und ".join(_parse(t)[1][0] for t in rule)
+    cond = " und ".join(_parse(t)[1][0] for t in rule if t not in HTOK) or "alle Käufe"
+    return f"{cond} ({horizon(rule)} Tage)"
 
 
-def select(o: pd.DataFrame, rule, h: int = H) -> pd.DataFrame:
+def mask(o: pd.DataFrame, rule) -> np.ndarray:
+    """Alle Käufe, die die Bedingungen der Regel erfüllen (vor dem Entdoppeln)."""
     m = np.ones(len(o), bool)
     for t in rule:
         m &= _parse(t)[1][1](o).fillna(False).to_numpy(dtype=bool)
-    return dedupe(o[m].sort_values("t"), h)
+    return m
+
+
+def select(o: pd.DataFrame, rule, h: int | None = None) -> pd.DataFrame:
+    """Fälle der Regel; je Emittent höchstens ein Fall pro Haltedauer (Vorgabe: Haltedauer der Regel)."""
+    return dedupe(o[mask(o, rule)].sort_values("t"), horizon(rule) if h is None else h)
 
 
 def costs(d: pd.DataFrame, position_eur: float | None = None) -> pd.Series:
@@ -128,19 +153,19 @@ def costs(d: pd.DataFrame, position_eur: float | None = None) -> pd.Series:
     return pd.Series(2 * (c["fixed_fee_eur_per_order"] / pe + c["fx_and_fees"] + spread), index=d.index)
 
 
-def net(d: pd.DataFrame) -> pd.Series:
-    """Nettoüberrendite (nach Kosten), nur ausgereifte Fälle, ungekappt (Mittel unverzerrt)."""
-    d = d[d.ex.notna()]
-    return d.ex - costs(d)
+def net(d: pd.DataFrame, h: int = H) -> pd.Series:
+    """Nettoüberrendite (nach Kosten) bei Haltedauer h, nur ausgereifte Fälle, ungekappt (Mittel unverzerrt)."""
+    d = d[d[excol(h)].notna()]
+    return d[excol(h)] - costs(d)
 
 
-def break_even(d: pd.DataFrame) -> float | None:
+def break_even(d: pd.DataFrame, h: int = H) -> float | None:
     """Positionsgröße in EUR, ab der die mittlere Überrendite die Kosten deckt (None = auch unendlich groß reicht nicht)."""
-    d = d[d.ex.notna()]
+    d = d[d[excol(h)].notna()]
     if d.empty:
         return None
     c = params()["costs"]
-    room = d.ex.mean() / 2 - c["fx_and_fees"] - np.where(d.cap < 300e6, c["default_half_spread"], c["min_half_spread"]).mean()
+    room = d[excol(h)].mean() / 2 - c["fx_and_fees"] - np.where(d.cap < 300e6, c["default_half_spread"], c["min_half_spread"]).mean()
     return float(c["fixed_fee_eur_per_order"] / room) if room > 0 else None
 
 
@@ -160,23 +185,34 @@ def evidence(o: pd.DataFrame, rs: list, kappa: float = 1.0, pool: set | None = N
     hist_m, rows = (o.entry >= a) & (o.entry <= b), []
     use, fwd_m = o[hist_m | (o.filed >= pd.Timestamp(ENGINE_START))], o.filed >= pd.Timestamp(ENGINE_START)
     for r in rs:
-        d = select(use, r); d = d[d.ex.notna()]; x = net(d)
+        h = horizon(r); col = excol(h)
+        if col not in use:
+            continue
+        d = select(use, r); d = d[d[col].notna()]; x = net(d, h)
         xh, xf = x[hist_m.reindex(d.index).to_numpy()].to_numpy(), x[fwd_m.reindex(d.index).to_numpy()].to_numpy()
-        rows.append((rule_id(r), len(x), d.ex.mean() if len(x) else np.nan, x.mean() if len(x) else np.nan,
+        rows.append((rule_id(r), h, len(x), d[col].mean() if len(x) else np.nan, x.mean() if len(x) else np.nan,
                      len(xh), xh.mean() if len(xh) else np.nan, xh.var(ddof=1) / len(xh) if len(xh) > 1 else np.nan,
-                     len(xf), xf.mean() if len(xf) else np.nan, break_even(d)))
-    ev = pd.DataFrame(rows, columns=["rule", "n", "gross", "mean", "n_hist", "mean_hist", "se2", "n_fwd", "mean_fwd",
-                                     "break_even_eur"]).drop_duplicates("rule").set_index("rule")
-    ok = ev[(ev.n_hist >= MIN_PRIOR_N) & (ev.index.isin(pool) if pool is not None else True)]
-    mu0 = ok.mean_hist.mean() if len(ok) else 0.0
-    tau2 = max(0.0, ok.mean_hist.var() - ok.se2.mean()) if len(ok) > 2 else 0.0
-    w = tau2 / (tau2 + ev.se2) if tau2 > 0 else 0.0
-    ev["post_raw"] = mu0 + w * (ev.mean_hist - mu0)       # Rangfolge, kein Nachweis (Regeln überlappen stark)
+                     len(xf), xf.mean() if len(xf) else np.nan, xf.var(ddof=1) / len(xf) if len(xf) > 1 else np.nan,
+                     break_even(d, h)))
+    ev = pd.DataFrame(rows, columns=["rule", "h", "n", "gross", "mean", "n_hist", "mean_hist", "se2", "n_fwd", "mean_fwd",
+                                     "se2_fwd", "break_even_eur"]).drop_duplicates("rule").set_index("rule")
+    ev["post_raw"] = np.nan; ev["var_raw"] = np.nan
+    for h, g in ev.groupby("h"):                        # Schrumpfung je Haltedauer: andere Haltedauer, anderes Niveau
+        ok = g[(g.n_hist >= MIN_PRIOR_N) & (g.index.isin(pool) if pool is not None else True)]
+        mu0 = ok.mean_hist.mean() if len(ok) else 0.0
+        tau2 = max(0.0, ok.mean_hist.var() - ok.se2.mean()) if len(ok) > 2 else 0.0
+        w = tau2 / (tau2 + g.se2) if tau2 > 0 else 0.0
+        ev.loc[g.index, "post_raw"] = mu0 + w * (g.mean_hist - mu0)   # Rangfolge, kein Nachweis (Regeln überlappen stark)
+        ev.loc[g.index, "var_raw"] = w * g.se2                         # Unsicherheit nach Schrumpfung
     ev.loc[ev.n_hist < MIN_PRIOR_N, "post_raw"] = np.nan
     nh = ev.n_hist.where(ev.post_raw.notna(), 0)
     num = nh * kappa * ev.post_raw.fillna(0) + ev.n_fwd * ev.mean_fwd.fillna(0)
+    a, b = nh / (nh + ev.n_fwd), ev.n_fwd / (nh + ev.n_fwd)
     ev["post"] = (num / (nh + ev.n_fwd)).where(ev.n >= MIN_PRIOR_N)
-    ev["score"] = ev.post.where(ev.post <= 0, ev.post * np.sqrt(ev.n))   # erwartete Evidenz ~ Vorteil·√n (nur bei Vorteil > 0)
+    sd = np.sqrt((a * kappa) ** 2 * ev.var_raw.fillna(0) + b ** 2 * ev.se2_fwd.fillna(0))
+    ev["ucb"] = ev.post + EXPLORE_Z * sd                               # optimistisch: so gut könnte die Regel plausibel sein
+    ev["score"] = ev.ucb.where(ev.ucb <= 0, ev.ucb * np.sqrt(ev.n))   # erwartete Evidenz ~ Vorteil·√n (nur bei Vorteil > 0)
+    ev["per_year"] = ev["mean"] * 252 / ev.h                          # zum Vergleich der Haltedauern (Kapitalbindung)
     return ev.sort_values(["score", "mean"], ascending=False)         # enge Zufallstreffer verlieren gegen breite Effekte
 
 
@@ -266,6 +302,23 @@ def forward(o: pd.DataFrame, rule: str, registered: str) -> pd.DataFrame:
     return select(o[o.filed > pd.Timestamp(registered)], split(rule))
 
 
+def excess_at(o: pd.DataFrame, P: Panel, h: int) -> np.ndarray:
+    """Überrendite bei Haltedauer h für bereits verknüpfte Käufe (Spalten t, j, cap, mom126), gleiche Vergleichsgruppe wie
+    attach (Marktwert- × Kursverlauf-Drittel der Woche). Setzt P auf die Haltedauer h."""
+    P.h = h; P.fwd = P._forward(); P.benchmark()
+    weeks, out = np.array(sorted(P.bench)), np.full(len(o), np.nan)
+    if not len(weeks):
+        return out
+    for k, (t, j, cap, mom) in enumerate(zip(o.t.to_numpy(), o.j.to_numpy(), o.cap.to_numpy(), o.mom126.to_numpy())):
+        if t >= len(P.fwd) or not np.isfinite(mom):
+            continue
+        wk = weeks[np.argmin(np.abs(weeks - t))]
+        if abs(wk - t) <= 5:
+            qs, qm, mu, _ = P.bench[wk]
+            out[k] = P.fwd[t, j] - mu[np.searchsorted(qs, cap) * 3 + np.searchsorted(qm, mom)]
+    return out
+
+
 def calibrate(st: dict, res: dict) -> tuple[float, list]:
     """κ = Steigung (durch 0) des vorwärts beobachteten Mittels auf das ungekürzte Vorwissen bei Registrierung, in [0, 1].
     Erst ab MIN_CAL_RULES Regeln mit je >= MIN_CAL_N Vorwärtsfällen; vorher κ = 1."""
@@ -286,13 +339,22 @@ def step(o: pd.DataFrame, reg: list[dict], today: str) -> tuple[list[dict], dict
     st, new, res = state(reg), [], {}
     last_t = int(o.t.max()) if len(o) else 0
     for rid, s in st.items():
+        h = horizon(split(rid)); col = excol(h)
         d = forward(o, rid, s["registered"])
-        missing = int((d.ex.isna() & (d.t + H + 15 < last_t)).sum())    # ausgereift, aber ohne Rendite (sichtbar machen)
-        d = d[d.ex.notna()]; x = net(d).to_numpy()
+        missing = int((d[col].isna() & (d.t + h + 15 < last_t)).sum())  # ausgereift, aber ohne Rendite (sichtbar machen)
+        d = d[d[col].notna()]; x = net(d, h).to_numpy()
         mo = (d.entry.dt.year * 12 + d.entry.dt.month).to_numpy()
         D, p = design_effect(x, mo) if len(x) >= MIN_CONFIRM_N else (np.nan, np.nan)
-        e = e_process(x, d.t.to_numpy(), d.t.to_numpy() + H, s["prior_post"])
-        res[rid] = {"n": len(x), "mean": float(x.mean()) if len(x) else None, "e_raw": e,
+        e = e_process(x, d.t.to_numpy(), d.t.to_numpy() + h, s["prior_post"])
+        early = None
+        if h != H:                                                     # Zwischenstand nach H Tagen (brutto) für frühes Verwerfen
+            d_all = forward(o, rid, s["registered"]); d_all = d_all[d_all.ex.notna()]
+            ge = d_all.ex.to_numpy()
+            early = (len(ge), float(ge.mean()) if len(ge) else None,
+                     float(ge.mean() + EXPLORE_Z * ge.std(ddof=1) / np.sqrt(len(ge))) if len(ge) > 1 else None)
+        se = x.std(ddof=1) / np.sqrt(len(x)) * (np.sqrt(D) if D == D else 1.0) if len(x) > 1 else np.nan
+        res[rid] = {"n": len(x), "mean": float(x.mean()) if len(x) else None, "e_raw": e, "interim": early,
+                    "ucb": None if se != se else float(x.mean() + EXPLORE_Z * se),
                     "deff": None if D != D else float(D), "e": e ** (1 / D) if D == D else 1.0, "missing": missing,
                     "p_boot": None if p != p else float(p), "status": s["status"], "threshold": s["e_threshold"]}
     for r, s in st.items():
@@ -302,8 +364,11 @@ def step(o: pd.DataFrame, reg: list[dict], today: str) -> tuple[list[dict], dict
         if v["e"] >= s["e_threshold"] and v["n"] >= MIN_CONFIRM_N and v["mean"] > 0 and v["p_boot"] is not None \
                 and v["p_boot"] < ALPHA:                     # Robustheit; die Fehlerkontrolle leistet die e-Schwelle
             new.append({"event": "bestätigt", "rule": r, "date": today, "n": v["n"], "e": v["e"], "p_boot": v["p_boot"]})
-        elif v["n"] >= FUTILE_N and v["mean"] <= 0:
-            new.append({"event": "verworfen", "rule": r, "date": today, "n": v["n"], "mean": v["mean"]})
+        elif v["n"] >= FUTILE_N and v["ucb"] is not None and v["ucb"] <= 0:   # selbst optimistisch kein Vorteil (symmetrisch
+            new.append({"event": "verworfen", "rule": r, "date": today, "n": v["n"], "mean": v["mean"], "ucb": v["ucb"]})   # zur Registrierung)
+        elif v.get("interim") and v["interim"][0] >= FUTILE_N and v["interim"][2] is not None and v["interim"][2] <= 0:
+            new.append({"event": "verworfen", "rule": r, "date": today, "n": v["interim"][0],    # nach halber Zeit brutto
+                        "interim_gross": v["interim"][1]})                                    # selbst optimistisch nichts
         elif (date.fromisoformat(today) - date.fromisoformat(s["registered"])).days > MAX_AGE_DAYS:
             new.append({"event": "abgelaufen", "rule": r, "date": today, "n": v["n"], "e": v["e"]})   # Platz nicht ewig belegen
     for e in new:
@@ -312,10 +377,18 @@ def step(o: pd.DataFrame, reg: list[dict], today: str) -> tuple[list[dict], dict
     ev = search(o, kappa)
     active = sum(1 for v in res.values() if v["status"] == "aktiv")
     month = sum(1 for e in reg if e["event"] == "registriert" and e["registered"][:7] == today[:7])
-    cand = [(r, row) for r, row in ev.iterrows() if r not in st and row.post == row.post and row.post > 0 and row["mean"] > 0]
-    j = len(st)
-    for r, row in cand[:max(0, min(MAX_ACTIVE - active, MAX_NEW - month))]:   # höchstens MAX_NEW je Kalendermonat
-        j += 1
+    cand = [(r, row) for r, row in ev.iterrows() if r not in st and row.ucb == row.ucb and row.ucb > 0 and row["mean"] > 0]
+    use = _usable(o)
+    cases = lambda r: set(use.index[mask(use, split(r))])                  # Rohfälle: Entdoppeln wählt je Regel anders
+    taken = [cases(r) for r, v in res.items() if v["status"] == "aktiv"]
+    j, room = len(st), max(0, min(MAX_ACTIVE - active, MAX_NEW - month))   # höchstens MAX_NEW je Kalendermonat
+    for r, row in cand:
+        if room <= 0:
+            break
+        c = cases(r)
+        if any(len(c & t) / max(1, min(len(c), len(t))) > MAX_OVERLAP for t in taken):   # Enthaltensein: Varianten einer Idee
+            continue
+        taken.append(c); room -= 1; j += 1
         post, thr = float(row.post), threshold(j)
         new.append({"event": "registriert", "rule": r, "registered": today, "index": j, "e_threshold": thr,
                     "prior_n": int(row.n), "prior_raw": float(row.post_raw) if row.post_raw == row.post_raw else 0.0, "prior_post": post, "kappa": kappa,
@@ -347,11 +420,12 @@ def report(reg: list[dict], out: dict, today: str, info: dict) -> str:
     if not st:
         L.append("| – | keine Regel registriert: keine hat nach Kosten ein positives erwartetes Ergebnis | | | | | | | | | | |")
     L += ["", "## Rangfolge des Vorwissens (beste 15)", "",
-          "| Regel | n | Ø brutto | Ø netto | geschrumpft × κ | lohnt ab Position |", "|---|---|---|---|---|---|"]
+          "| Regel | n | Ø brutto | Ø netto | netto je Jahr | Vorwissen | lohnt ab Position |", "|---|---|---|---|---|---|---|"]
     for e in out["evidence"]:
         be = e.get("break_even_eur")
         L.append(f"| {describe(split(e['rule']))} | {e['n']} | {fmt(e.get('gross'), '+.1%')} | {fmt(e['mean'], '+.1%')} | "
-                 f"{fmt(e['post'], '+.1%')} | {'nie' if be is None or be != be else f'{be:,.0f} €'.replace(',', '.')} |")
+                 f"{fmt(e.get('per_year'), '+.1%')} | {fmt(e['post'], '+.1%')} | "
+                 f"{'nie' if be is None or be != be else f'{be:,.0f} €'.replace(',', '.')} |")
     L += ["", "Grenzen: Überlappende Haltedauern verschiedener Fälle sind nicht unabhängig; deshalb zusätzlich Bootstrap über",
           "Einstiegsmonate. Das Vorwissen ist eine Rangfolge der besten Regeln eines großen Suchraums, also durch Auswahl geschönt;",
           "genau das misst und korrigiert κ, sobald Vorwärtsdaten vorliegen.",
@@ -365,6 +439,9 @@ def main(data: str = "data/discovery", today: str | None = None):
     rd = lambda n: pd.read_parquet(Path(data) / f"{n}.parquet")
     f4, f13 = rd("form4"), rd("f13d"); P = Panel(rd("ftd"), f4, rd("shares")).benchmark()
     o = attach(context(purchases(f4), f13), P); o = o[(o.px / o.px0).between(0.5, 2)]
+    for h in HORIZONS:
+        if h != H:
+            o[excol(h)] = excess_at(o, P, h)
     reg = load_registry()
     if today != date.today().isoformat() and data == "data/discovery":
         raise SystemExit("Nur der heutige Tag ist erlaubt (kein Rück- oder Vordatieren): Registrierungen gelten ab dem tatsächlichen Lauftag.")
