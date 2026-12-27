@@ -134,7 +134,11 @@ Ein Vorschlag an den Eigentümer, sonst nichts: kein Handel, keine Order, keine 
 ## Grenzen
 - Haltedauern überlappen, Fälle sind also nicht unabhängig. Die Gültigkeit des e-Prozesses setzt Unabhängigkeit voraus;
   deshalb gibt es den Bootstrap als zweite Hürde. Auch er ist kein Beweis.
-- Die Form-4-Massendaten erscheinen quartalsweise mit Verzug.
+- Die Form-4-Massendaten erscheinen quartalsweise mit Verzug (höchstens rund 115 Tage nach der Meldung). Das bremst das
+  Lernen nicht: Eine 126-Tage-Rendite ist erst etwa 230 Tage nach der Meldung auswertbar (Einstieg, Haltedauer,
+  Ausstiegsfenster, rund 4 Wochen Verzug der FTD-Kurse). Bis dahin steht jeder Fall längst in den Massendaten.
+  Tagesaktuelle Form-4-Daten würden offene Fälle nur früher zeigen, nicht früher bewerten. Nötig werden sie erst, wenn
+  eine bestätigte Regel gehandelt werden soll.
 - Bei 126 Handelstagen Haltedauer liegen die ersten Vorwärtsergebnisse frühestens Mitte 2027 vor, bei 252 Tagen frühestens
   Anfang bis Mitte 2028 (Zwischenstand nach 126 Tagen für frühes Verwerfen: Ende 2027).
 - Kleine echte Vorteile sind auch vorwärts schwer zu bestätigen: Bei +3 % netto je Trade braucht der e-Prozess einige tausend
