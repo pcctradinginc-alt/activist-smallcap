@@ -1,6 +1,6 @@
 {
  "start": "2026-12-20",
- "last": "2026-12-26",
+ "last": "2026-12-29",
  "signals": {
   "EDGAR:0001346824-26-000315": {
    "event_id": "EDGAR:0001346824-26-000315",
@@ -34,10 +34,14 @@
    "demand_evidence": null,
    "stake": null,
    "activist_cost": null,
+   "terminal_type": null,
+   "terminal_date": null,
+   "terminal_cash": null,
+   "terminal_evidence": null,
    "eligible": false,
    "status_history": [],
    "first_seen": "2026-12-22",
-   "observed": "2026-12-26",
+   "observed": "2026-12-29",
    "decisions": {}
   },
   "EDGAR:0000921895-26-003369": {
@@ -72,10 +76,96 @@
    "demand_evidence": null,
    "stake": 7.3,
    "activist_cost": null,
+   "terminal_type": null,
+   "terminal_date": null,
+   "terminal_cash": null,
+   "terminal_evidence": null,
    "eligible": false,
    "status_history": [],
    "first_seen": "2026-12-24",
-   "observed": "2026-12-26",
+   "observed": "2026-12-29",
+   "decisions": {}
+  },
+  "EDGAR:0001062993-26-006686": {
+   "event_id": "EDGAR:0001062993-26-006686",
+   "campaign_key": "1510281-799195",
+   "published": "2026-12-28T08:31:42-05:00",
+   "form": "SCHEDULE 13D",
+   "signal_class": "A",
+   "event_type": "initial_13d",
+   "filer_id": "0001510281",
+   "filer_name": "Saba Capital Management, L.P.",
+   "issuer_id": "0000799195",
+   "issuer_name": "LIBERTY ALL STAR EQUITY FUND",
+   "url": "https://www.sec.gov/Archives/edgar/data/799195/0001062993-26-006686.txt",
+   "region": "US",
+   "activist": "Saba Capital Management, L.P.",
+   "identity_status": "pending_original_review",
+   "identity_issues": "",
+   "identity_verified": false,
+   "sector": null,
+   "price_source": null,
+   "ticker": null,
+   "price_check": null,
+   "price_check_note": null,
+   "price": null,
+   "adv": null,
+   "runup_20d": null,
+   "half_spread": null,
+   "mcap": null,
+   "status": "nur Endwert",
+   "demand": null,
+   "demand_evidence": null,
+   "stake": null,
+   "activist_cost": null,
+   "terminal_type": "unknown",
+   "terminal_date": null,
+   "terminal_cash": null,
+   "terminal_evidence": "no filings after after_date",
+   "eligible": false,
+   "first_seen": "2026-12-29",
+   "observed": "2026-12-29",
+   "decisions": {}
+  },
+  "EDGAR:0001346824-26-000320": {
+   "event_id": "EDGAR:0001346824-26-000320",
+   "campaign_key": "1346824-2118032",
+   "published": "2026-12-28T16:27:13-05:00",
+   "form": "SCHEDULE 13D",
+   "signal_class": "A",
+   "event_type": "initial_13d",
+   "filer_id": "0001346824",
+   "filer_name": "RA CAPITAL MANAGEMENT, L.P.",
+   "issuer_id": "0002118032",
+   "issuer_name": "Oak Hill Bio Inc.",
+   "url": "https://www.sec.gov/Archives/edgar/data/2118032/0001346824-26-000320.txt",
+   "region": "US",
+   "activist": "RA CAPITAL MANAGEMENT, L.P.",
+   "identity_status": "pending_original_review",
+   "identity_issues": "",
+   "identity_verified": false,
+   "sector": "Healthcare",
+   "price_source": "yahoo",
+   "ticker": "OAKH",
+   "price_check": null,
+   "price_check_note": "Zweitprüfung zurückgestellt",
+   "price": 12.4899997711,
+   "adv": 173703.5008907318,
+   "runup_20d": -0.0325329265,
+   "half_spread": 0.0126944707,
+   "mcap": null,
+   "status": "außerhalb Universum: Aktienzahl unbekannt",
+   "demand": null,
+   "demand_evidence": null,
+   "stake": null,
+   "activist_cost": null,
+   "terminal_type": null,
+   "terminal_date": null,
+   "terminal_cash": null,
+   "terminal_evidence": null,
+   "eligible": false,
+   "first_seen": "2026-12-29",
+   "observed": "2026-12-29",
    "decisions": {}
   }
  },
@@ -116,6 +206,12 @@
     },
     {
      "date": "2026-12-26",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -160,6 +256,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -198,6 +300,12 @@
     },
     {
      "date": "2026-12-26",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -242,6 +350,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -280,6 +394,12 @@
     },
     {
      "date": "2026-12-26",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -324,6 +444,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -362,6 +488,12 @@
     },
     {
      "date": "2026-12-26",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -406,6 +538,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -444,6 +582,12 @@
     },
     {
      "date": "2026-12-26",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -488,6 +632,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -526,6 +676,12 @@
     },
     {
      "date": "2026-12-26",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-29",
      "value": 20000,
      "stale": 0,
      "cash": 20000

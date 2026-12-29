@@ -1153,5 +1153,26 @@
     "error": null
    }
   }
+ },
+ {
+  "ts": "2026-12-29T04:19:17+00:00",
+  "name": "fetch",
+  "sources": {
+   "EDGAR": {
+    "ok": true,
+    "n_new": 31,
+    "error": null
+   },
+   "EDINET": {
+    "ok": true,
+    "n_new": 79,
+    "error": null
+   },
+   "tage": {
+    "ok": true,
+    "n_new": 110,
+    "error": null
+   }
+  }
  }
 ]
