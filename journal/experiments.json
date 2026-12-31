@@ -1,6 +1,6 @@
 {
  "start": "2026-12-20",
- "last": "2026-12-30",
+ "last": "2026-12-31",
  "signals": {
   "EDGAR:0001346824-26-000315": {
    "event_id": "EDGAR:0001346824-26-000315",
@@ -105,6 +105,12 @@
    "identity_verified": false,
    "sector": null,
    "price_source": null,
+   "activist_cost": null,
+   "terminal_type": "unknown",
+   "terminal_date": null,
+   "terminal_cash": null,
+   "terminal_evidence": "no filings after after_date",
+   "status": "nur Endwert",
    "ticker": null,
    "price_check": null,
    "price_check_note": null,
@@ -113,19 +119,10 @@
    "runup_20d": null,
    "half_spread": null,
    "mcap": null,
-   "demand": null,
-   "demand_evidence": null,
-   "stake": null,
-   "activist_cost": null,
-   "status": "nur Endwert",
-   "terminal_type": "unknown",
-   "terminal_date": null,
-   "terminal_cash": null,
-   "terminal_evidence": "no filings after after_date",
    "eligible": false,
    "status_history": [],
    "first_seen": "2026-12-29",
-   "observed": "2026-12-30",
+   "observed": "2026-12-31",
    "decisions": {}
   },
   "EDGAR:0001346824-26-000320": {
@@ -147,6 +144,12 @@
    "identity_verified": false,
    "sector": "Healthcare",
    "price_source": "yahoo",
+   "activist_cost": null,
+   "terminal_type": null,
+   "terminal_date": null,
+   "terminal_cash": null,
+   "terminal_evidence": null,
+   "status": "außerhalb Universum: Aktienzahl unbekannt",
    "ticker": "OAKH",
    "price_check": null,
    "price_check_note": "Zweitprüfung zurückgestellt",
@@ -155,19 +158,10 @@
    "runup_20d": -0.0325329265,
    "half_spread": 0.0126944707,
    "mcap": null,
-   "demand": null,
-   "demand_evidence": null,
-   "stake": null,
-   "activist_cost": null,
-   "status": "außerhalb Universum: Aktienzahl unbekannt",
-   "terminal_type": null,
-   "terminal_date": null,
-   "terminal_cash": null,
-   "terminal_evidence": null,
    "eligible": false,
    "status_history": [],
    "first_seen": "2026-12-29",
-   "observed": "2026-12-30",
+   "observed": "2026-12-31",
    "decisions": {}
   }
  },
@@ -220,6 +214,12 @@
     },
     {
      "date": "2026-12-30",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -276,6 +276,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -326,6 +332,12 @@
     },
     {
      "date": "2026-12-30",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -382,6 +394,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -432,6 +450,12 @@
     },
     {
      "date": "2026-12-30",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -488,6 +512,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -538,6 +568,12 @@
     },
     {
      "date": "2026-12-30",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -594,6 +630,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -644,6 +686,12 @@
     },
     {
      "date": "2026-12-30",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -700,6 +748,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -750,6 +804,12 @@
     },
     {
      "date": "2026-12-30",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2026-12-31",
      "value": 20000,
      "stale": 0,
      "cash": 20000
