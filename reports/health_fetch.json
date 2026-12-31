@@ -1,26 +1,5 @@
 [
  {
-  "ts": "2026-11-19T03:44:33+00:00",
-  "name": "fetch",
-  "sources": {
-   "tage": {
-    "ok": true,
-    "n_new": 91,
-    "error": null
-   },
-   "EDGAR": {
-    "ok": true,
-    "n_new": 0,
-    "error": null
-   },
-   "EDINET": {
-    "ok": true,
-    "n_new": 0,
-    "error": null
-   }
-  }
- },
- {
   "ts": "2026-11-19T18:06:40+00:00",
   "name": "fetch",
   "sources": {
@@ -1255,6 +1234,27 @@
    "tage": {
     "ok": true,
     "n_new": 0,
+    "error": null
+   }
+  }
+ },
+ {
+  "ts": "2026-12-31T17:03:24+00:00",
+  "name": "fetch",
+  "sources": {
+   "EDGAR": {
+    "ok": true,
+    "n_new": 43,
+    "error": null
+   },
+   "EDINET": {
+    "ok": true,
+    "n_new": 0,
+    "error": null
+   },
+   "tage": {
+    "ok": true,
+    "n_new": 43,
     "error": null
    }
   }
