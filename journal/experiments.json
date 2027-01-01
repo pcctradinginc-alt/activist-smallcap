@@ -1,6 +1,6 @@
 {
  "start": "2026-12-20",
- "last": "2026-12-31",
+ "last": "2027-01-01",
  "signals": {
   "EDGAR:0001346824-26-000315": {
    "event_id": "EDGAR:0001346824-26-000315",
@@ -119,10 +119,13 @@
    "runup_20d": null,
    "half_spread": null,
    "mcap": null,
+   "demand": null,
+   "demand_evidence": null,
+   "stake": null,
    "eligible": false,
    "status_history": [],
    "first_seen": "2026-12-29",
-   "observed": "2026-12-31",
+   "observed": "2027-01-01",
    "decisions": {}
   },
   "EDGAR:0001346824-26-000320": {
@@ -158,10 +161,95 @@
    "runup_20d": -0.0325329265,
    "half_spread": 0.0126944707,
    "mcap": null,
+   "demand": null,
+   "demand_evidence": null,
+   "stake": null,
    "eligible": false,
    "status_history": [],
    "first_seen": "2026-12-29",
-   "observed": "2026-12-31",
+   "observed": "2027-01-01",
+   "decisions": {}
+  },
+  "EDGAR:0000904853-26-000009": {
+   "event_id": "EDGAR:0000904853-26-000009",
+   "campaign_key": "904853-1055160",
+   "published": "2026-12-29T12:49:27-05:00",
+   "form": "SCHEDULE 13D",
+   "signal_class": "A",
+   "event_type": "initial_13d",
+   "filer_id": "0000904853",
+   "filer_name": "Amster Howard",
+   "issuer_id": "0001055160",
+   "issuer_name": "MFA FINANCIAL, INC.",
+   "url": "https://www.sec.gov/Archives/edgar/data/904853/0000904853-26-000009.txt",
+   "region": "US",
+   "activist": "Amster Howard",
+   "identity_status": "pending_original_review",
+   "identity_issues": "",
+   "identity_verified": false,
+   "sector": "Real Estate",
+   "price_source": "yahoo",
+   "activist_cost": 6.5206,
+   "terminal_type": null,
+   "terminal_date": null,
+   "terminal_cash": null,
+   "terminal_evidence": null,
+   "status": "kein Aktivist: keine Forderung",
+   "ticker": "MFA",
+   "price_check": null,
+   "price_check_note": "Zweitprüfung zurückgestellt",
+   "price": 6.6500000954,
+   "adv": 16728096.798849106,
+   "runup_20d": 0.0708533914,
+   "half_spread": 0.0040660654,
+   "mcap": 671983839.636898,
+   "demand": "none",
+   "demand_evidence": null,
+   "stake": 6.2,
+   "eligible": false,
+   "first_seen": "2027-01-01",
+   "observed": "2027-01-01",
+   "decisions": {}
+  },
+  "EDGAR:0000807249-26-000111": {
+   "event_id": "EDGAR:0000807249-26-000111",
+   "campaign_key": "807249-788329",
+   "published": "2026-12-29T16:08:25-05:00",
+   "form": "SCHEDULE 13D",
+   "signal_class": "A",
+   "event_type": "initial_13d",
+   "filer_id": "0000807249",
+   "filer_name": "GAMCO INVESTORS, INC. ET AL",
+   "issuer_id": "0000788329",
+   "issuer_name": "JOHNSON OUTDOORS INC",
+   "url": "https://www.sec.gov/Archives/edgar/data/807249/0000807249-26-000111.txt",
+   "region": "US",
+   "activist": "GAMCO INVESTORS, INC. ET AL",
+   "identity_status": "pending_original_review",
+   "identity_issues": "",
+   "identity_verified": false,
+   "sector": "Consumer Cyclical",
+   "price_source": "yahoo",
+   "activist_cost": null,
+   "terminal_type": null,
+   "terminal_date": null,
+   "terminal_cash": null,
+   "terminal_evidence": null,
+   "status": "außerhalb Universum: Aktienzahl unbekannt",
+   "ticker": "JOUT",
+   "price_check": null,
+   "price_check_note": "Zweitprüfung zurückgestellt",
+   "price": 26.0300006866,
+   "adv": 2526350.5583763123,
+   "runup_20d": -0.4404557087,
+   "half_spread": 0.0065315251,
+   "mcap": null,
+   "demand": null,
+   "demand_evidence": null,
+   "stake": null,
+   "eligible": false,
+   "first_seen": "2027-01-01",
+   "observed": "2027-01-01",
    "decisions": {}
   }
  },
@@ -220,6 +308,12 @@
     },
     {
      "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -282,6 +376,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -338,6 +438,12 @@
     },
     {
      "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -400,6 +506,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -456,6 +568,12 @@
     },
     {
      "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -518,6 +636,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -574,6 +698,12 @@
     },
     {
      "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -636,6 +766,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -692,6 +828,12 @@
     },
     {
      "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -754,6 +896,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -810,6 +958,12 @@
     },
     {
      "date": "2026-12-31",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-01",
      "value": 20000,
      "stale": 0,
      "cash": 20000

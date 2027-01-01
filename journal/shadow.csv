@@ -51,3 +51,5 @@ candidate_id,event_id,ticker,region,reason,date
 20261229-8013d9,EDINET:S100ZQP5,3050,JP,gesperrt: kein geprüfter Identitätsnachweis,2026-12-29
 20261229-8ad5f9,EDINET:S100ZQQS,7988,JP,gesperrt: kein geprüfter Identitätsnachweis,2026-12-29
 20261229-7bb195,EDINET:S100ZQRP,7014,JP,gesperrt: kein geprüfter Identitätsnachweis,2026-12-29
+20270101-03b3f1,EDGAR:0000904853-26-000009,,US,gesperrt: kein geprüfter Identitätsnachweis,2027-01-01
+20270101-132093,EDGAR:0000807249-26-000111,,US,gesperrt: kein geprüfter Identitätsnachweis,2027-01-01
