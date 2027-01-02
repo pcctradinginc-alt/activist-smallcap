@@ -1,7 +1,7 @@
 """Systemstatus: Lauf-Protokoll der Quellen und Gesamtstatus (Datenqualität, Alpha-Nachweis, Fehler, Lernfortschritt)."""
 from __future__ import annotations
 import glob, json, os
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from .common import REPORTS, ROOT, atomic_write_text
 
@@ -32,6 +32,19 @@ def record_run(name: str, results: dict[str, dict], path=None) -> dict:
     path.parent.mkdir(parents=True, exist_ok=True)
     atomic_write_text(path, json.dumps(runs, ensure_ascii=False, indent=1))
     return rec
+
+
+def catch_up_start(source: str, today: date | None = None, path=None, days: int = 3, cap: int = 30) -> date:
+    """Abrufbeginn einer Europa-Quelle: `days` Tage vor dem letzten Lauf mit neuen Meldungen, höchstens `cap` Tage zurück.
+    Ein Ausfall, auch ein stiller mit "0 Meldungen", wird so nachgeholt; Dubletten überspringt der EventStore."""
+    today = today or datetime.now(timezone.utc).date()
+    runs = [(r.get("ts") or "", s) for r in _load(path or REPORTS / "health_backfill-eu.json")
+            if (s := (r.get("sources") or {}).get(source))]
+    if not runs:                                  # noch nie gelaufen: normales Fenster, Historie lädt backfill_eu
+        return today - timedelta(days=days)
+    hits = [ts[:10] for ts, s in runs if s.get("ok") and s.get("n_new")]
+    last = date.fromisoformat(max(hits)) if hits else today - timedelta(days=cap)
+    return max(min(last, today) - timedelta(days=days), today - timedelta(days=cap))
 
 
 def _latest_study(pattern) -> dict | None:

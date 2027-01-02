@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import pytest
 from activist import cli, health
 
@@ -92,3 +92,16 @@ def test_cmd_health_exit_code(tmp_path, monkeypatch, capsys):
     cli.main(["health", "--core", "EDGAR"])
     output = capsys.readouterr().out
     assert "Gesamtstatus: DEGRADED" in output and "Aktuelle Studie fehlt" in output and "EDGAR: ok" in output
+
+
+def test_catch_up_start_covers_outage(tmp_path):
+    p = tmp_path / "h.json"
+    row = lambda ts, n, err=None: {"ts": ts, "name": "backfill-eu", "sources": {"amf": {"ok": err is None, "n_new": n, "error": err}}}
+    start = lambda runs, today="2027-01-05", src="amf": (p.write_text(json.dumps(runs)), str(health.catch_up_start(src, date.fromisoformat(today), p)))[1]
+    ok = row("2026-12-22T23:38:00+00:00", 10)
+    assert start([ok], "2026-12-23") == "2026-12-19"                                       # Normalbetrieb
+    out = [ok, row("2026-12-23T23:37:00+00:00", 0, "HTTPError"), row("2026-12-31T00:13:00+00:00", 0), row("2027-01-02T00:20:00+00:00", 0, "HTTPError")]
+    assert start(out) == "2026-12-19"                                                      # Fehler und stille Nullen zählen nicht als Erfolg
+    assert start(out + [row("2027-01-05T00:20:00+00:00", 60)], "2027-01-06") == "2027-01-02"  # nachgeholt: wieder kurzes Fenster
+    assert start(out, "2027-03-01") == "2027-01-30" and start([row("2027-01-02T00:20:00+00:00", 0)]) == "2026-12-06"  # Deckel 30 Tage
+    assert start(out, src="neu") == "2027-01-02"                                           # unbekannte Quelle: 3 Tage
