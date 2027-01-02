@@ -1,60 +1,5 @@
 [
  {
-  "ts": "2026-12-17T00:39:48+00:00",
-  "name": "backfill-eu",
-  "sources": {
-   "six": {
-    "ok": true,
-    "n_new": 0,
-    "error": null
-   }
-  }
- },
- {
-  "ts": "2026-12-17T00:42:03+00:00",
-  "name": "backfill-eu",
-  "sources": {
-   "nsm": {
-    "ok": true,
-    "n_new": 29,
-    "error": null
-   }
-  }
- },
- {
-  "ts": "2026-12-17T00:42:20+00:00",
-  "name": "backfill-eu",
-  "sources": {
-   "amf": {
-    "ok": true,
-    "n_new": 0,
-    "error": null
-   }
-  }
- },
- {
-  "ts": "2026-12-17T00:42:29+00:00",
-  "name": "backfill-eu",
-  "sources": {
-   "nasdaq_nordic": {
-    "ok": true,
-    "n_new": 2,
-    "error": null
-   }
-  }
- },
- {
-  "ts": "2026-12-17T00:42:47+00:00",
-  "name": "backfill-eu",
-  "sources": {
-   "oslo": {
-    "ok": true,
-    "n_new": 4,
-    "error": null
-   }
-  }
- },
- {
   "ts": "2026-12-17T22:36:35+00:00",
   "name": "backfill-eu",
   "sources": {
@@ -655,6 +600,61 @@
    "oslo": {
     "ok": true,
     "n_new": 6,
+    "error": null
+   }
+  }
+ },
+ {
+  "ts": "2027-01-02T00:20:10+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "six": {
+    "ok": true,
+    "n_new": 4,
+    "error": null
+   }
+  }
+ },
+ {
+  "ts": "2027-01-02T00:20:38+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "nsm": {
+    "ok": true,
+    "n_new": 0,
+    "error": null
+   }
+  }
+ },
+ {
+  "ts": "2027-01-02T00:20:55+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "amf": {
+    "ok": false,
+    "n_new": 0,
+    "error": "HTTPError"
+   }
+  }
+ },
+ {
+  "ts": "2027-01-02T00:20:59+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "nasdaq_nordic": {
+    "ok": true,
+    "n_new": 0,
+    "error": null
+   }
+  }
+ },
+ {
+  "ts": "2027-01-02T00:21:17+00:00",
+  "name": "backfill-eu",
+  "sources": {
+   "oslo": {
+    "ok": true,
+    "n_new": 0,
     "error": null
    }
   }
