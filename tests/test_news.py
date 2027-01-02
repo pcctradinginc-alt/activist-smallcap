@@ -107,6 +107,8 @@ def test_known_activist_is_mailed_even_if_filing_unreadable():
 
 def test_cautious_wording_when_entry_may_be_old():
     low, high = (N.details({**eu(i, "2026-12-30", "Harwood Capital LLP", r), "activist": "Harwood Capital"}, T) for i, r in ((1, .031), (2, .083)))
+    big = N.details({**jp(1, "Oasis Management", DEMAND), "holding_ratio": .189, "activist": "Oasis Management"}, T)
+    assert big["unsure"] and not N.details({**jp(2, "Oasis Management", DEMAND), "activist": "Oasis Management"}, T)["unsure"]
     text = N.compose([low, high], T)[1]
     assert "Harwood Capital steigt bei" in text and "Harwood Capital meldet einen Anteil an" in text and "10:00 Uhr UTC" in text and "–" not in text
 

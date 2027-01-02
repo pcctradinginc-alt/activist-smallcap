@@ -150,10 +150,9 @@ def details(c: dict, today: date) -> dict | None:
         gaps.append("Kurs nicht gefunden")
     elif d["mcap"] is None:
         gaps.append("Marktwert unbekannt")
-    if c["region"] in EU_ENTRY:
-        d["unsure"] = (d["stake"] or 0) >= EU_ENTRY[c["region"]] + 0.01
-        if d["unsure"]:
-            gaps.append("Anteil schon klar über der ersten Meldeschwelle, der Einstieg kann länger her sein")
+    d["unsure"] = (d["stake"] or 0) >= (EU_ENTRY[c["region"]] + 0.01 if c["region"] in EU_ENTRY else 0.10)
+    if d["unsure"]:
+        gaps.append("Anteil schon klar über der ersten Meldeschwelle, der Einstieg kann länger her sein")
     if c.get("seen_before"):
         gaps.append("Wiedereinstieg, war schon früher beteiligt")
     return {**c, **d, "gaps": gaps}
@@ -173,7 +172,7 @@ def _rows(d: dict) -> list[tuple[str, str]]:
             ("Ticker", " · ".join(str(x) for x in (d["ticker"], d.get("issuer_isin")) if x) or "nicht gefunden"),
             ("Kurs", f"{_num(d['price'], 2)} {d['currency'] or ''}" if d["price"] else "–"),
             ("Marktwert", f"rund {_num(d['mcap'] / 1e6, 0)} Mio. €" if d["mcap"] else "–"),
-            ("Gemeldet", when), ("Art", {"US": "13D, erste Meldung über 5 %", "JP": "Großaktionär, erste Meldung über 5 %"}.get(
+            ("Gemeldet", when), ("Art", {"US": "13D, Erstmeldung", "JP": "Großaktionär über 5 %, Erstmeldung"}.get(
                 d["region"], "Stimmrechte, erste Meldung in unseren Daten")),
             ("Themen", demand), ("Melder", unicodedata.normalize("NFKC", d.get("filer_name") or "–"))]
     return [r for r in rows if r[1] != "–"]
