@@ -19,11 +19,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt      # für de_ir zusätzlich: && python -m playwright install --with-deps chromium
-      - name: Europa-Meldungen der letzten 3 Tage (append-only, Dubletten werden übersprungen)
+      - name: Europa-Meldungen seit 3 Tagen vor dem letzten ergiebigen Lauf (append-only, Dubletten werden übersprungen)
         env: {PYTHONPATH: src}
         run: |
-          S=$(date -u -d '3 days ago' +%F); E=$(date -u +%F)
+          E=$(date -u +%F)
           for src in $EU_SOURCES; do
+            S=$(python -c "from activist.health import catch_up_start; print(catch_up_start('$src'))")
             python -m activist.cli backfill-eu --source $src --start $S --end $E --enrich || echo "::warning::$src fehlgeschlagen"
           done
       - run: |

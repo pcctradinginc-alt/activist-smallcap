@@ -178,10 +178,10 @@ def weekly_html(today: date | None = None) -> str:
     cards = [_status_card(H), H.card(None, H.kpis([("Depotwert", H.eur(val)), ("Seit Start", H.signed(perf)), ("Diese Woche", H.signed(wk))])
                     + '<div style="height:18px"></div>'
                     + H.kpis([("Cash", f'{H.eur(st["cash"])} <span style="font-size:13px;color:#86868b">'
-                                       f'{st["cash"] / val:.0%}</span>'.replace(".", ",")),
+                                       f'{st["cash"] / val:.0%}</span>'),
                               ("Rückgang vom Hoch", H.signed(-dd) if dd > 0 else H.signed(0.0)),
                               ("Positionen", str(len(st["positions"])))]))]
-    cards.append(H.card("Forschung", "".join(H.text(H.e(line), 13) for line in research.lines(today))))
+    cards.append(H.card("Forschung", "".join(H.text(H.e(_de(line)), 13) for line in research.lines(today))))
     if eng := _engine_lines():
         cards.append(H.card("Lern-Engine", "".join(H.text(H.e(_de(line)), 13) for line in eng)))
     if lrn := _learner_lines():
