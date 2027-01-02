@@ -1,6 +1,6 @@
 {
  "start": "2026-12-20",
- "last": "2027-01-01",
+ "last": "2027-01-02",
  "signals": {
   "EDGAR:0001346824-26-000315": {
    "event_id": "EDGAR:0001346824-26-000315",
@@ -125,7 +125,7 @@
    "eligible": false,
    "status_history": [],
    "first_seen": "2026-12-29",
-   "observed": "2027-01-01",
+   "observed": "2027-01-02",
    "decisions": {}
   },
   "EDGAR:0001346824-26-000320": {
@@ -167,7 +167,7 @@
    "eligible": false,
    "status_history": [],
    "first_seen": "2026-12-29",
-   "observed": "2027-01-01",
+   "observed": "2027-01-02",
    "decisions": {}
   },
   "EDGAR:0000904853-26-000009": {
@@ -207,8 +207,9 @@
    "demand_evidence": null,
    "stake": 6.2,
    "eligible": false,
+   "status_history": [],
    "first_seen": "2027-01-01",
-   "observed": "2027-01-01",
+   "observed": "2027-01-02",
    "decisions": {}
   },
   "EDGAR:0000807249-26-000111": {
@@ -248,8 +249,9 @@
    "demand_evidence": null,
    "stake": null,
    "eligible": false,
+   "status_history": [],
    "first_seen": "2027-01-01",
-   "observed": "2027-01-01",
+   "observed": "2027-01-02",
    "decisions": {}
   }
  },
@@ -314,6 +316,12 @@
     },
     {
      "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -382,6 +390,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -444,6 +458,12 @@
     },
     {
      "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -512,6 +532,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -574,6 +600,12 @@
     },
     {
      "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -642,6 +674,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -704,6 +742,12 @@
     },
     {
      "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -772,6 +816,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -834,6 +884,12 @@
     },
     {
      "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
      "value": 20000,
      "stale": 0,
      "cash": 20000
@@ -902,6 +958,12 @@
      "value": 20000,
      "stale": 0,
      "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
     }
    ]
   },
@@ -964,6 +1026,12 @@
     },
     {
      "date": "2027-01-01",
+     "value": 20000,
+     "stale": 0,
+     "cash": 20000
+    },
+    {
+     "date": "2027-01-02",
      "value": 20000,
      "stale": 0,
      "cash": 20000
