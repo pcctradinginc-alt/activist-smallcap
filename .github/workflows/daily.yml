@@ -47,6 +47,18 @@ jobs:
           PYTHONPATH: src
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m activist.research
+      - name: Melde-Mail (neue Aktivisten-Einstiege USA und Japan)
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && !inputs.dry_run }}
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          PYTHONPATH: src
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: python -m activist.notify.news --scope us_jp
       - name: Papierdepot und Bericht als Trockenlauf
         if: inputs.dry_run
         env:
@@ -65,6 +77,7 @@ jobs:
           python -m activist.cli paper --date "$day" | tee "$scratch/paper.log"
           python -m activist.cli weekly > "$scratch/weekly-preview.txt"
           git diff --exit-code -- journal journal_archive
+          python -m activist.notify.news --scope us_jp --days 90 --preview "$scratch/melde-mail.html" | tee "$scratch/melde-mail.txt"
       - uses: actions/upload-artifact@v4
         if: always() && inputs.dry_run
         with:
@@ -73,6 +86,7 @@ jobs:
           path: |
             ${{ runner.temp }}/paper-dry-run/paper.log
             ${{ runner.temp }}/paper-dry-run/weekly-preview.txt
+            ${{ runner.temp }}/paper-dry-run/melde-mail.*
             ${{ runner.temp }}/paper-dry-run/journal/
             reports/health_fetch.json
       - name: Commit (append-only)

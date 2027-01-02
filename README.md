@@ -8,6 +8,9 @@ für die belegten Identitäten neu berechnet. Die breite ungeprüfte Studie blei
 - `journal/experiments.json` enthält Signale, Entscheidungen, Orders, Ausführungen und Tageswerte.
 - `reports/experiments.json` zeigt Erträge, Vergleichsgruppen und zeitliche Tests.
 - `reports/legacy/outcomes_20261118.csv` bewahrt den alten Stand der 81 Fälle.
+- **Melde-Mail** (`notify/news.py`): meldet neue Einstiege von Aktivisten in USA, Japan und Europa, höchstens eine Mail je Datenlauf
+  (USA/Japan zweimal, Europa einmal am Tag), nur wenn es etwas Neues gibt. Reine Information ohne Einfluss auf Studie und Depot.
+  Namen ergänzen: `config/melde_mail.yaml`. Schon gemeldete Fälle: `journal/melde_mail_*.jsonl`.
 - `journal/PAUSE_PAPER` stoppt beide Simulationen. Es gibt keine Brokeranbindung.
 - Die Automatik verwendet öffentliche Standard-Runner, keine LLMs und keine kostenpflichtigen Fallbacks.
   API-Limits und fehlende Identitätsnachweise können Lücken verursachen.

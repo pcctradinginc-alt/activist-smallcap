@@ -1,0 +1,48 @@
+# Zusätzliche Aktivisten NUR für die Melde-Mail (src/activist/notify/news.py).
+# Studie und Papierdepot nutzen weiter ausschließlich activists.yaml (eingefroren).
+# Name: [weitere Schreibweisen im Melder-Feld]. Abgleich: Teil des Namens, ohne Leer- und Satzzeichen, Groß/klein egal.
+# Namen aus dem Gedächtnis; frei ergänzbar.
+aktivisten:
+  # USA
+  ValueAct: [VA Partners]
+  JANA Partners: []
+  Carl Icahn: [Icahn]
+  Third Point: []
+  Pershing Square: []
+  Corvex Management: [Corvex]
+  Sachem Head: []
+  Impactive Capital: []
+  Mantle Ridge: []
+  Barington Capital: [Barington]
+  Coliseum Capital: []
+  Macellum: []
+  Blackwells Capital: []
+  Kimmeridge Energy: [Kimmeridge]
+  Browning West: []
+  Ananym Capital: []
+  HoldCo Asset Management: []
+  Sarissa Capital: []
+  Cannell Capital: []
+  Alta Fox Capital: [Alta Fox]
+  Voss Capital: []
+  Privet Fund: []
+  Hestia Capital: []
+  Carronade Capital: []
+  Hawk Ridge Capital: []
+  Muddy Waters: []
+  Pertento Partners: []
+  Bradley Radoff: [Radoff Bradley, Bradley L. Radoff]
+  Lawrence Seidman: [Seidman Lawrence, Seidman and Associates]
+  # Japan
+  Dalton Investments: [ダルトン]
+  Nippon Active Value Fund: [NIPPON ACTIVE VALUE]
+  Asset Value Investors: [アセット・バリュー・インベスターズ]
+  Silchester International: [シルチェスター]
+  Effissimo Capital: [エフィッシモ]
+  Murakami-Gruppe: [南青山不動産, 株式会社ＭＩ２, シティインデックス, エスグラント, 野村絢]
+  Farallon Capital: [ファラロン]
+  Hibiki Path: [ひびき・パース]
+  Senjin Capital: []
+  # Europa
+  TCI Fund Management: [Christopher Hohn]
+  Asset Value Investors (UK): [Asset Value Investors]
